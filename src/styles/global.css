@@ -61,11 +61,14 @@ html.dark {
 }
 
 /* Base resets and defaults */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100%;
@@ -298,6 +301,7 @@ html.dark .calendar-popover {
 .theme-icon-sun {
   display: none;
 }
+
 .theme-icon-moon {
   display: block;
 }
@@ -305,6 +309,7 @@ html.dark .calendar-popover {
 html.dark .theme-icon-sun {
   display: block;
 }
+
 html.dark .theme-icon-moon {
   display: none;
 }
@@ -313,6 +318,20 @@ html.dark .theme-icon-moon {
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
+}
+
+/* Mobile responsiveness refinements */
+@media (max-width: 640px) {
+
+  .card,
+  .card-elevated {
+    padding: 16px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    padding: 10px 16px;
+  }
 }
 
 ::-webkit-scrollbar-track {

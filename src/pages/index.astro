@@ -4,6 +4,7 @@ import HolidayList from "../components/HolidayList.astro";
 import Layout from "../layouts/Layout.astro";
 import CountrySelector from "../components/CountrySelector.astro";
 import Logo from "../components/Logo.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import { COUNTRIES } from "../data/holidays";
 
 const KEYWORDS = [
@@ -107,14 +108,14 @@ const FAQS = [
   breadcrumbs={[{ name: "Home", url: "/" }]}
   imageAlt="Days Calculator – count days between two dates, business days and hours"
 >
-  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
     <!-- Top Navigation Bar -->
     <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
       <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
         <!-- Logo & Title -->
         <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
           <Logo />
-          <span class="font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
+          <span class="hidden sm:inline font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
             Days Calculator
           </span>
         </a>
@@ -259,7 +260,7 @@ const FAQS = [
 
     <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
       <!-- Hero Banner -->
-      <section class="mb-8 py-10 px-6 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+      <section class="mb-8 py-8 px-4 sm:py-10 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
         <div class="relative z-10 max-w-2xl mx-auto">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-elevated/90 backdrop-blur border border-hairline shadow-2xs mb-4">
             <span class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-link uppercase tracking-wider">
@@ -742,7 +743,7 @@ const FAQS = [
             <div>
               <h2
                 id="holidays-hub-title"
-                class="text-lg font-bold text-ink flex items-center gap-2"
+                class="text-lg font-bold text-ink flex items-center gap-2 flex-wrap"
               >
                 <img id="hub-flag" src="/flags/us.svg" alt="United States flag" class="w-6 h-4.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0 inline-block align-middle" />
                 <span id="hub-country-name">United States</span> National
@@ -1108,16 +1109,7 @@ const FAQS = [
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-hairline py-6 bg-canvas-elevated text-center text-xs text-mute mt-12 transition-colors duration-200">
-      <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div class="flex items-center gap-2 font-mono">
-          <span>Fast, private, client-side calculations</span>
-        </div>
-        <p class="text-[11px] text-faint">
-          © {new Date().getFullYear()} Days Calculator. All rights reserved.
-        </p>
-      </div>
-    </footer>
+    <SiteFooter />
   </div>
 </Layout>
 
@@ -1805,14 +1797,14 @@ Calculated via onlinedayscalculator.com`;
                 ? `<span class="text-xs text-mute italic ml-1">(${h.localName})</span>`
                 : "";
               return `
-            <div class="flex items-center justify-between p-3 rounded-md bg-canvas border border-hairline/80 hover:border-hairline transition-colors">
-              <div class="flex items-center gap-2.5">
-                <span class="w-2 h-2 rounded-full bg-link"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 p-3 rounded-md bg-canvas border border-hairline/80 hover:border-hairline transition-colors">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="w-2 h-2 rounded-full bg-link shrink-0"></span>
                 <span class="text-sm font-medium text-ink">${h.name}</span>
                 ${localNameHtml}
                 <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-hairline-soft text-mute">${h.type}</span>
               </div>
-              <span class="text-xs text-mute font-mono">${weekday}, ${formattedDate}</span>
+              <span class="text-xs text-mute font-mono sm:text-right">${weekday}, ${formattedDate}</span>
             </div>
           `;
             })

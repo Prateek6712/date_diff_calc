@@ -1,0 +1,170 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import PageHero from "../components/PageHero.astro";
+
+const TOOLS = [
+  {
+    href: "/",
+    title: "Date Difference Calculator",
+    body: "Count the days between two dates, with business days, weekends, weeks, hours and holidays in the same answer.",
+  },
+  {
+    href: "/add-subtract",
+    title: "Add / Subtract Days",
+    body: "Find the date a set number of years, months, weeks or days away — forwards or backwards — from any starting date.",
+  },
+  {
+    href: "/holidays",
+    title: "National Holidays",
+    body: "Browse public holidays for eight countries with a live countdown to each one, so you always know how long is left.",
+  },
+];
+---
+
+<Layout
+  title="About Us"
+  description="Days Calculator is a free, privacy-first date calculator. Learn how the tools work, where the holiday data comes from, and how to suggest a correction."
+  keywords={[
+    "about days calculator",
+    "free date calculator",
+    "privacy-first date tools",
+    "business days calculator",
+  ]}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "About", url: "/about" },
+  ]}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
+    <SiteHeader />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <PageHero
+        eyebrow="About"
+        title="About Days Calculator"
+        description="A small set of date tools built on one idea: counting days should be instant, accurate and private."
+      />
+
+      <div class="card">
+        <h2 class="text-lg font-bold text-ink tracking-tight font-display mb-3">
+          Why this site exists
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            Counting days sounds trivial until a real deadline is involved. A
+            30-day notice period that crosses a public holiday, a project
+            milestone measured in working days, a leave request that spans a
+            weekend — these are the moments when a mental count goes wrong.
+          </p>
+          <p>
+            Most quick answers online stop at subtracting one date from another.
+            That is useful, but it leaves out the parts people actually need:
+            which days are working days, which are public holidays, and what the
+            target date is after a fixed offset. Days Calculator puts all of that
+            on one page and adds a holiday countdown for the countries whose
+            calendars we track.
+          </p>
+          <p>
+            The site is free to use, needs no account, and does not ask you to
+            enter dates into a server. Every calculation runs in your browser.
+          </p>
+        </div>
+      </div>
+
+      <section class="mt-6" aria-labelledby="about-tools">
+        <h2
+          id="about-tools"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-4"
+        >
+          What you can do here
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {
+            TOOLS.map((tool) => (
+              <a
+                href={tool.href}
+                class="card group hover:border-link/40 transition-colors"
+              >
+                <h3 class="font-semibold text-sm text-ink mb-2 group-hover:text-link transition-colors">
+                  {tool.title}
+                </h3>
+                <p class="text-sm leading-relaxed text-body">{tool.body}</p>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      <div class="card mt-6">
+        <h2 class="text-lg font-bold text-ink tracking-tight font-display mb-3">
+          Private by design
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            Dates can be personal. A medical appointment, a notice period, a
+            birth date — none of it needs to leave your device to produce an
+            answer. The calculators use the dates you type only in the current
+            browser tab. Preferences such as dark mode and your selected country
+            are saved in your browser's local storage so the site feels the same
+            on your next visit; they are not sent to us.
+          </p>
+          <p>
+            Read the{" "}
+            <a
+              href="/privacy"
+              class="text-link hover:text-link-deep underline underline-offset-2"
+            >
+              privacy policy
+            </a>{" "}
+            for the full detail on what is and is not stored.
+          </p>
+        </div>
+      </div>
+
+      <div class="card mt-6">
+        <h2 class="text-lg font-bold text-ink tracking-tight font-display mb-3">
+          Holiday data and accuracy
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            The working-day count removes weekends and the public holidays for
+            the country you select. Holiday dates are compiled from published
+            government and national sources for the United States, United
+            Kingdom, Canada, Australia, France, Germany, India and Italy.
+          </p>
+          <p>
+            Public holidays change. Governments move dates, add substitute days
+            and occasionally rename an occasion, so a calendar can fall out of
+            step. If you spot a holiday that is wrong or missing, please{" "}
+            <a
+              href="/contact"
+              class="text-link hover:text-link-deep underline underline-offset-2"
+            >
+              tell us
+            </a>{" "}
+            and we will correct it. For anything with legal or financial
+            consequences, confirm the date with the official source as well.
+          </p>
+        </div>
+      </div>
+
+      <section class="card-elevated mt-6 text-center">
+        <h2 class="text-lg font-bold text-ink tracking-tight font-display mb-2">
+          Questions, corrections or ideas
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-xl mx-auto mb-5">
+          We read every message. Tell us what is missing, what is confusing, or
+          which country or holiday we should add next.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <a href="/contact" class="btn-primary">Contact us</a>
+          <a href="/" class="btn-secondary">Open the calculator</a>
+        </div>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

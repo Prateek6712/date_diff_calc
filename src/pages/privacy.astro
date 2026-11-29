@@ -1,0 +1,290 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import PageHero from "../components/PageHero.astro";
+
+const LAST_UPDATED = "29 November 2026";
+const CONTACT_EMAIL = "hello@onlinedayscalculator.com";
+---
+
+<Layout
+  title="Privacy Policy"
+  description="How Days Calculator handles your data: calculations run in your browser, dates are never uploaded, and only small preferences are stored locally."
+  keywords={[
+    "days calculator privacy policy",
+    "privacy-first date calculator",
+    "local storage preferences",
+  ]}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Privacy Policy", url: "/privacy" },
+  ]}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
+    <SiteHeader />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <PageHero
+        eyebrow="Privacy"
+        title="Privacy Policy"
+        description="This policy explains what information this site handles, what stays on your device, and the choices you have."
+        note={`Last updated: ${LAST_UPDATED}`}
+      />
+
+      <div class="card">
+        <h2 class="text-lg font-bold text-ink tracking-tight font-display mb-3">
+          The short version
+        </h2>
+        <ul class="space-y-2.5 text-sm leading-relaxed text-body">
+          <li class="flex gap-2.5">
+            <span class="text-link shrink-0 font-semibold">•</span>
+            <span>
+              The date calculators run entirely in your browser. The dates you
+              enter are not sent to us or stored on a server.
+            </span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="text-link shrink-0 font-semibold">•</span>
+            <span>
+              You do not need an account, and we do not ask for your name,
+              address or payment details.
+            </span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="text-link shrink-0 font-semibold">•</span>
+            <span>
+              We do not use advertising cookies, and we do not sell or rent
+              personal information.
+            </span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="text-link shrink-0 font-semibold">•</span>
+            <span>
+              A few preferences — theme and selected country — are saved in your
+              browser's local storage.
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <section class="card mt-6" aria-labelledby="privacy-dates">
+        <h2
+          id="privacy-dates"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          Dates you enter
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            Every calculation — date difference, add or subtract, business day
+            counts and holiday countdowns — is performed locally by JavaScript in
+            your browser. The dates you choose are used to produce the result you
+            see and are discarded when you close or reload the page. They are not
+            transmitted to us, logged by us, or shared with anyone else.
+          </p>
+          <p>
+            Because the calculation happens on your device, you can use the tools
+            for sensitive dates such as medical appointments, notice periods or
+            payroll deadlines without those dates reaching a server.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" aria-labelledby="privacy-storage">
+        <h2
+          id="privacy-storage"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          Information stored on your device
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            The site uses your browser's local storage — not tracking cookies —
+            to remember a small number of settings between visits:
+          </p>
+          <ul class="space-y-2 pl-5 list-disc">
+            <li>
+              <strong class="text-ink font-semibold">Theme preference</strong> —
+              whether you chose light or dark mode.
+            </li>
+            <li>
+              <strong class="text-ink font-semibold">Selected country</strong> —
+              the country whose holidays you last viewed, so the calculators and
+              holiday list open with the same calendar.
+            </li>
+            <li>
+              <strong class="text-ink font-semibold">Holiday target date</strong>{" "}
+              — a date passed from the holiday list to the calculator when you
+              press “Count Days”, so the calculator can pre-fill it.
+            </li>
+          </ul>
+          <p>
+            These values stay in your browser and are never sent to us. You can
+            remove them at any time by clearing site data in your browser
+            settings. Clearing them does not affect the calculators, which will
+            simply start with their defaults again.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" aria-labelledby="privacy-collected">
+        <h2
+          id="privacy-collected"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          Information collected automatically
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            Like any website, the servers that deliver this site may record
+            standard technical information in their logs: your IP address, the
+            browser and operating system you use, the page requested and the time
+            of the request. This information is used to keep the site available
+            and secure, and to diagnose faults. It is not used to build a profile
+            of you or to target advertising.
+          </p>
+          <p>
+            The site loads the Geist and Geist Mono typefaces from Google Fonts.
+            When your browser requests those font files, Google receives your IP
+            address and browser details as part of that request. See{" "}
+            <a
+              href="https://policies.google.com/privacy"
+              class="text-link hover:text-link-deep underline underline-offset-2"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Google's privacy policy
+            </a>{" "}
+            for how it handles that data.
+          </p>
+          <p>
+            We do not run advertising networks, cross-site trackers or
+            behavioural analytics on this site.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" aria-labelledby="privacy-email">
+        <h2
+          id="privacy-email"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          When you email us
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            If you contact us at{" "}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              class="text-link hover:text-link-deep underline underline-offset-2"
+            >
+              {CONTACT_EMAIL}
+            </a>
+            , we receive your email address, your message and anything you choose
+            to attach. We use that information only to read and reply to your
+            message, and to follow up on a correction or feature request you
+            raised.
+          </p>
+          <p>
+            We keep correspondence only for as long as it is useful for handling
+            your request and any related follow-up. We do not add you to a
+            mailing list, and we do not share your message with third parties
+            except where we must to operate our email service or comply with the
+            law.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" aria-labelledby="privacy-rights">
+        <h2
+          id="privacy-rights"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          Your rights
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            Depending on where you live, you may have the right to access the
+            personal information we hold about you, ask us to correct or delete
+            it, object to certain processing, or request a copy in a portable
+            format. If you are in the European Economic Area or the United
+            Kingdom, you also have the right to complain to your local data
+            protection authority.
+          </p>
+          <p>
+            In practice, the only personal information we are likely to hold is
+            an email you have sent us. To exercise any of these rights, write to{" "}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              class="text-link hover:text-link-deep underline underline-offset-2"
+            >
+              {CONTACT_EMAIL}
+            </a>{" "}
+            with the subject “Privacy request”, and we will respond within a
+            reasonable period.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" aria-labelledby="privacy-children">
+        <h2
+          id="privacy-children"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          Children
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl">
+          This site is a general-purpose utility and is not directed at children
+          under 13. We do not knowingly collect personal information from
+          children. If you believe a child has sent us personal information,
+          contact us and we will delete it.
+        </p>
+      </section>
+
+      <section class="card mt-6" aria-labelledby="privacy-changes">
+        <h2
+          id="privacy-changes"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          Changes to this policy
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl">
+          We may update this policy if the site changes — for example, if a new
+          feature needs a different kind of data. The date at the top of the page
+          shows when it was last revised. Significant changes will be described
+          on this page, and continued use of the site after an update means the
+          revised policy applies.
+        </p>
+      </section>
+
+      <section class="card-elevated mt-6" aria-labelledby="privacy-contact">
+        <h2
+          id="privacy-contact"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-2"
+        >
+          Contact
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl mb-5">
+          Questions about this policy or how your information is handled? Email{" "}
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            class="text-link hover:text-link-deep underline underline-offset-2"
+          >
+            {CONTACT_EMAIL}
+          </a>{" "}
+          or use the{" "}
+          <a
+            href="/contact"
+            class="text-link hover:text-link-deep underline underline-offset-2"
+          >
+            contact page
+          </a>.
+        </p>
+        <a href="/contact" class="btn-primary">Contact us</a>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

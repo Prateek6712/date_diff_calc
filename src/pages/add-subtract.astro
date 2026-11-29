@@ -3,6 +3,7 @@ import DatePicker from '../components/DatePicker.astro';
 import Layout from '../layouts/Layout.astro';
 import CountrySelector from '../components/CountrySelector.astro';
 import Logo from '../components/Logo.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { COUNTRIES } from '../data/holidays';
 ---
 
@@ -21,14 +22,14 @@ import { COUNTRIES } from '../data/holidays';
     { name: "Add or Subtract Days", url: "/add-subtract" },
   ]}
 >
-  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
     <!-- Top Navigation Bar -->
     <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
       <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
         <!-- Logo & Title -->
         <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
           <Logo />
-          <span class="font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">Days Calculator</span>
+          <span class="hidden sm:inline font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">Days Calculator</span>
         </a>
 
       <!-- Navigation Tabs -->
@@ -96,7 +97,7 @@ import { COUNTRIES } from '../data/holidays';
 
     <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
       <!-- Hero Banner -->
-      <section class="mb-8 py-10 px-6 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+      <section class="mb-8 py-8 px-4 sm:py-10 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
         <div class="relative z-10 max-w-2xl mx-auto">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-elevated/90 backdrop-blur border border-hairline shadow-2xs mb-4">
             <span class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-link uppercase tracking-wider">
@@ -194,16 +195,7 @@ import { COUNTRIES } from '../data/holidays';
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-hairline py-6 bg-canvas-elevated text-center text-xs text-mute mt-12 transition-colors duration-200">
-      <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div class="flex items-center gap-2 font-mono">
-          <span>Fast, private, client-side calculations</span>
-        </div>
-        <p class="text-[11px] text-faint">
-          © {new Date().getFullYear()} Days Calculator. All rights reserved.
-        </p>
-      </div>
-    </footer>
+    <SiteFooter />
   </div>
 </Layout>
 

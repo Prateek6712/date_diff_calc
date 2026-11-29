@@ -1,0 +1,373 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import PageHero from "../components/PageHero.astro";
+
+const LAST_UPDATED = "29 November 2026";
+const CONTACT_EMAIL = "hello@onlinedayscalculator.com";
+
+const SECTIONS = [
+  { id: "acceptance", title: "1. Acceptance of these terms" },
+  { id: "service", title: "2. The service" },
+  { id: "no-advice", title: "3. Not professional advice" },
+  { id: "accuracy", title: "4. Accuracy and holiday data" },
+  { id: "acceptable-use", title: "5. Acceptable use" },
+  { id: "intellectual-property", title: "6. Intellectual property" },
+  { id: "third-party", title: "7. Third-party links and services" },
+  { id: "availability", title: "8. Availability and changes" },
+  { id: "disclaimer", title: "9. Disclaimer of warranties" },
+  { id: "liability", title: "10. Limitation of liability" },
+  { id: "governing-law", title: "11. Governing law" },
+  { id: "changes", title: "12. Changes to these terms" },
+  { id: "contact", title: "13. Contact" },
+];
+---
+
+<Layout
+  title="Terms & Conditions"
+  description="The terms that govern use of Days Calculator, including acceptable use, accuracy of holiday data, and the limits of our liability."
+  keywords={[
+    "days calculator terms and conditions",
+    "terms of use",
+    "date calculator disclaimer",
+  ]}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Terms & Conditions", url: "/terms" },
+  ]}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
+    <SiteHeader />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <PageHero
+        eyebrow="Terms"
+        title="Terms & Conditions"
+        description="These terms govern your use of Days Calculator. By using the site, you agree to them."
+        note={`Last updated: ${LAST_UPDATED}`}
+      />
+
+      <div class="card">
+        <h2 class="text-lg font-bold text-ink tracking-tight font-display mb-3">
+          On this page
+        </h2>
+        <ol class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+          {
+            SECTIONS.map((section) => (
+              <li>
+                <a
+                  href={`#${section.id}`}
+                  class="text-link hover:text-link-deep underline underline-offset-2"
+                >
+                  {section.title}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <section class="card mt-6" id="acceptance" aria-labelledby="acceptance-title">
+        <h2
+          id="acceptance-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          1. Acceptance of these terms
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            These Terms & Conditions apply to your access to and use of Days
+            Calculator (the “site”). By browsing the site or using any of its
+            calculators, you confirm that you accept these terms and agree to
+            follow them. If you do not agree, please do not use the site.
+          </p>
+          <p>
+            If you use the site on behalf of a business or other organisation,
+            you confirm that you have authority to bind that organisation to
+            these terms.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="service" aria-labelledby="service-title">
+        <h2
+          id="service-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          2. The service
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            The site provides free date and time tools: a date difference
+            calculator, an add or subtract date calculator, business and working
+            day counts, and a national holiday countdown. The calculations are
+            performed in your browser and are provided for general
+            informational purposes.
+          </p>
+          <p>
+            The service is free and does not require an account. We may add,
+            change or remove features at any time, and we do not guarantee that
+            any particular feature will remain available.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="no-advice" aria-labelledby="no-advice-title">
+        <h2
+          id="no-advice-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          3. Not professional advice
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            The calculators are general-purpose tools. Their output is not legal,
+            financial, tax, payroll, medical, immigration or travel advice, and
+            it should not be treated as a substitute for advice from a qualified
+            professional or from the relevant authority.
+          </p>
+          <p>
+            Before relying on a calculated date for a contract deadline,
+            statutory notice period, leave entitlement, visa application or
+            similar obligation, check the date against the applicable rules and
+            the official calendar.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="accuracy" aria-labelledby="accuracy-title">
+        <h2
+          id="accuracy-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          4. Accuracy and holiday data
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            We take care to keep the calculators and the holiday calendars
+            correct, but public holidays are set by governments and can change at
+            short notice. Substitute days, regional holidays, one-off national
+            days and religious observances may not be included. Working day
+            results therefore depend on the country you select and on the
+            accuracy of the underlying calendar.
+          </p>
+          <p>
+            The site and its content are provided “as is”. While we aim for
+            accuracy, we do not warrant that every date, count or holiday is
+            complete or error free. If you notice a mistake, please{" "}
+            <a
+              href="/contact"
+              class="text-link hover:text-link-deep underline underline-offset-2"
+            >
+              report it
+            </a>
+            ; we appreciate corrections and will review them.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="acceptable-use" aria-labelledby="acceptable-use-title">
+        <h2
+          id="acceptable-use-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          5. Acceptable use
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>You agree not to:</p>
+          <ul class="space-y-2 pl-5 list-disc">
+            <li>use the site for any unlawful purpose or in breach of any regulation;</li>
+            <li>
+              attempt to gain unauthorised access to the site, its servers or any
+              related systems;
+            </li>
+            <li>
+              interfere with the operation of the site, including by introducing
+              malware or making unreasonably heavy automated requests;
+            </li>
+            <li>
+              scrape, copy or republish the site's content in bulk without our
+              permission; or
+            </li>
+            <li>
+              misrepresent the site's output as professional advice or as an
+              official government source.
+            </li>
+          </ul>
+          <p>
+            We may restrict or block access where we reasonably believe these
+            rules have been broken.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="intellectual-property" aria-labelledby="ip-title">
+        <h2
+          id="ip-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          6. Intellectual property
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            The site's design, text, code and original content are owned by or
+            licensed to Days Calculator and are protected by applicable
+            intellectual property laws. You may view the pages and use the
+            calculators for personal or internal business purposes.
+          </p>
+          <p>
+            You may not reproduce, distribute, modify or create derivative works
+            from substantial parts of the site without prior written permission,
+            except where the law allows it. Short quotations with a link back to
+            the source are welcome.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="third-party" aria-labelledby="third-party-title">
+        <h2
+          id="third-party-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          7. Third-party links and services
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl">
+          The site may link to external websites and loads web fonts from a
+          third-party provider. Those services are governed by their own terms
+          and privacy policies. We are not responsible for the content,
+          availability or practices of external sites, and a link does not imply
+          endorsement.
+        </p>
+      </section>
+
+      <section class="card mt-6" id="availability" aria-labelledby="availability-title">
+        <h2
+          id="availability-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          8. Availability and changes
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl">
+          We aim to keep the site available, but access is provided on an “as
+          available” basis. The site may be unavailable during maintenance,
+          updates or events outside our control. We may suspend, withdraw or
+          change all or part of the site without notice, and we are not liable
+          for any loss caused by unavailability.
+        </p>
+      </section>
+
+      <section class="card mt-6" id="disclaimer" aria-labelledby="disclaimer-title">
+        <h2
+          id="disclaimer-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          9. Disclaimer of warranties
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl">
+          To the fullest extent permitted by law, the site is provided without
+          warranties of any kind, whether express or implied, including implied
+          warranties of merchantability, fitness for a particular purpose and
+          non-infringement. We do not warrant that the site will be
+          uninterrupted, secure or free from errors, or that the results obtained
+          from it will be accurate for your particular purpose. Nothing in these
+          terms excludes warranties that cannot lawfully be excluded.
+        </p>
+      </section>
+
+      <section class="card mt-6" id="liability" aria-labelledby="liability-title">
+        <h2
+          id="liability-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          10. Limitation of liability
+        </h2>
+        <div class="space-y-4 text-sm leading-relaxed text-body max-w-3xl">
+          <p>
+            To the fullest extent permitted by law, Days Calculator and the
+            people who operate it will not be liable for any indirect,
+            incidental, special, consequential or punitive loss, or for any loss
+            of profits, revenue, data, goodwill or business opportunity, arising
+            from your use of, or inability to use, the site.
+          </p>
+          <p>
+            This includes losses arising from a missed deadline, an incorrect
+            working day count, an omitted or changed public holiday, or reliance
+            on a calculated date. Because the service is provided free of charge,
+            our total liability arising out of or relating to the site is limited
+            to the greater of the amount you paid to use it or the minimum amount
+            required by applicable law.
+          </p>
+          <p>
+            Nothing in these terms limits liability for death or personal injury
+            caused by negligence, fraud, or any other liability that cannot be
+            limited by law.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="governing-law" aria-labelledby="law-title">
+        <h2
+          id="law-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          11. Governing law
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl">
+          These terms are governed by the laws applicable at the place where the
+          site is operated, without regard to conflict of law rules. If you
+          access the site from another country, you do so on your own initiative
+          and are responsible for complying with local law. Nothing here removes
+          any mandatory consumer protection rights you have in your country of
+          residence.
+        </p>
+      </section>
+
+      <section class="card mt-6" id="changes" aria-labelledby="changes-title">
+        <h2
+          id="changes-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          12. Changes to these terms
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl">
+          We may revise these terms from time to time. The date at the top of
+          this page shows when they were last updated. The version in force is
+          the one published here, and your continued use of the site after a
+          change means you accept the revised terms.
+        </p>
+      </section>
+
+      <section class="card-elevated mt-6" id="contact" aria-labelledby="contact-title">
+        <h2
+          id="contact-title"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-2"
+        >
+          13. Contact
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl mb-5">
+          Questions about these terms? Email{" "}
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            class="text-link hover:text-link-deep underline underline-offset-2"
+          >
+            {CONTACT_EMAIL}
+          </a>{" "}
+          or use the{" "}
+          <a
+            href="/contact"
+            class="text-link hover:text-link-deep underline underline-offset-2"
+          >
+            contact page
+          </a>.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <a href="/contact" class="btn-primary">Contact us</a>
+          <a href="/privacy" class="btn-secondary">Privacy policy</a>
+        </div>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

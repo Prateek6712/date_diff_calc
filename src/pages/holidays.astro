@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import CountrySelector from "../components/CountrySelector.astro";
 import Logo from "../components/Logo.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import { COUNTRIES, HOLIDAYS_BY_COUNTRY } from "../data/holidays";
 
 interface Props {
@@ -29,14 +30,14 @@ const { country = "US", year = new Date().getFullYear().toString() } =
     { name: "National Holidays", url: "/holidays" },
   ]}
 >
-  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
     <!-- Top Navigation Bar -->
     <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
       <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
         <!-- Logo & Title -->
         <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
           <Logo />
-          <span class="font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
+          <span class="hidden sm:inline font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
             Days Calculator
           </span>
         </a>
@@ -180,7 +181,7 @@ const { country = "US", year = new Date().getFullYear().toString() } =
 
     <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
       <!-- Holiday Hub Header -->
-      <section class="mb-8 py-10 px-6 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+      <section class="mb-8 py-8 px-4 sm:py-10 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
         <div class="relative z-10 max-w-2xl mx-auto">
           <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-2.5 font-display">
             National Holidays
@@ -197,7 +198,7 @@ const { country = "US", year = new Date().getFullYear().toString() } =
           <div>
             <h2
               id="holidays-hub-title"
-              class="text-lg font-bold text-ink flex items-center gap-2"
+              class="text-lg font-bold text-ink flex items-center gap-2 flex-wrap"
             >
               <img id="hub-flag" src="/flags/us.svg" alt="United States flag" class="w-6 h-4.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0 inline-block align-middle" />
               <span id="hub-country-name">United States</span> National Holidays
@@ -245,16 +246,7 @@ const { country = "US", year = new Date().getFullYear().toString() } =
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-hairline py-6 bg-canvas-elevated text-center text-xs text-mute mt-12 transition-colors duration-200">
-      <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div class="flex items-center gap-2 font-mono">
-          <span>Fast, private, client-side calculations</span>
-        </div>
-        <p class="text-[11px] text-faint">
-          © {new Date().getFullYear()} Days Calculator. All rights reserved.
-        </p>
-      </div>
-    </footer>
+    <SiteFooter />
   </div>
 </Layout>
 
@@ -414,8 +406,8 @@ const { country = "US", year = new Date().getFullYear().toString() } =
 
           return `
         <div class="p-3.5 rounded-lg bg-canvas border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-hairline transition-all">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-hairline-soft flex items-center justify-center text-ink text-xs font-mono font-bold">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-hairline-soft flex items-center justify-center text-ink text-xs font-mono font-bold shrink-0">
               ${hDate.getDate()}
             </div>
             <div>

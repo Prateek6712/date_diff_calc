@@ -1,0 +1,102 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import PageHero from "../components/PageHero.astro";
+
+const LINKS = [
+  { href: "/", label: "Date Difference" },
+  { href: "/add-subtract", label: "Add / Subtract Days" },
+  { href: "/holidays", label: "National Holidays" },
+  { href: "/contact", label: "Contact" },
+];
+---
+
+<Layout
+  title="Something Went Wrong (500)"
+  description="An unexpected error occurred while loading this page. Try again in a moment, or use the days calculator, add/subtract tool or holidays list directly."
+  noindex={true}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
+    <SiteHeader />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <PageHero
+        eyebrow="Error 500"
+        title="Something went wrong on our side"
+        description="This page failed to load. Nothing you entered was affected — the calculators run in your browser and send nothing to a server."
+      />
+
+      <section class="card" aria-labelledby="server-error-help">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+          <span
+            class="font-display text-6xl sm:text-7xl font-extrabold text-link leading-none tracking-tight"
+            aria-hidden="true"
+          >
+            500
+          </span>
+          <div class="max-w-xl">
+            <h2
+              id="server-error-help"
+              class="text-lg font-bold text-ink tracking-tight font-display mb-1.5"
+            >
+              Temporary problem
+            </h2>
+            <p class="text-sm leading-relaxed text-body">
+              The server hit an unexpected error. Reload the page in a moment to
+              try again — if it keeps happening, let us know and we'll look into
+              it.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-hairline flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            class="btn-primary"
+            onclick="window.location.reload()"
+          >
+            Reload this page
+          </button>
+          <a href="/" class="btn-secondary">Go to the homepage</a>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="server-error-links">
+        <h2
+          id="server-error-links"
+          class="mono-eyebrow text-mute block mb-3 uppercase"
+        >
+          Try one of these instead
+        </h2>
+        <ul class="flex flex-wrap gap-2">
+          {
+            LINKS.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="btn-ghost-sm text-xs text-body hover:text-link"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <p class="mt-6 text-xs text-mute">
+        Still stuck?{" "}
+        <a
+          href="/contact"
+          class="text-link hover:text-link-deep underline underline-offset-2"
+        >
+          Contact us
+        </a>{" "}
+        and describe what you were doing when the error appeared.
+      </p>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

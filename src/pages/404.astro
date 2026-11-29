@@ -1,0 +1,107 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import PageHero from "../components/PageHero.astro";
+
+const TOOLS = [
+  {
+    href: "/",
+    title: "Date Difference Calculator",
+    body: "Count calendar days, business days, weekends and holidays between two dates.",
+  },
+  {
+    href: "/add-subtract",
+    title: "Add / Subtract Days",
+    body: "Find the date a set number of years, months, weeks or days away.",
+  },
+  {
+    href: "/holidays",
+    title: "National Holidays",
+    body: "Browse public holidays by country and see a live countdown to each one.",
+  },
+];
+---
+
+<Layout
+  title="Page Not Found (404)"
+  description="The page you were looking for could not be found. Use the days calculator, add/subtract tool or the national holidays list instead."
+  noindex={true}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
+    <SiteHeader />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <PageHero
+        eyebrow="Error 404"
+        title="We couldn't find that page"
+        description="The address may have been mistyped, or the page may have moved. The calculators below will get you counting again."
+      />
+
+      <section class="card" aria-labelledby="not-found-help">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+          <span
+            class="font-display text-6xl sm:text-7xl font-extrabold text-link leading-none tracking-tight"
+            aria-hidden="true"
+          >
+            404
+          </span>
+          <div class="max-w-xl">
+            <h2
+              id="not-found-help"
+              class="text-lg font-bold text-ink tracking-tight font-display mb-1.5"
+            >
+              Page not found
+            </h2>
+            <p class="text-sm leading-relaxed text-body">
+              Nothing lives at this address. Check the URL, or head back to the
+              home page and start from there.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-hairline flex flex-wrap gap-2.5">
+          <a href="/" class="btn-primary">Go to the days calculator</a>
+          <a href="/holidays" class="btn-secondary">Browse holidays</a>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="not-found-tools">
+        <h2
+          id="not-found-tools"
+          class="mono-eyebrow text-mute block mb-3 uppercase"
+        >
+          Popular tools
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {
+            TOOLS.map((tool) => (
+              <a
+                href={tool.href}
+                class="card hover:border-link/50 transition-colors group"
+              >
+                <h3 class="font-semibold text-ink text-sm mb-1.5 group-hover:text-link transition-colors">
+                  {tool.title}
+                </h3>
+                <p class="text-xs leading-relaxed text-body">{tool.body}</p>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      <p class="mt-6 text-xs text-mute">
+        Think a page should be here?{" "}
+        <a
+          href="/contact"
+          class="text-link hover:text-link-deep underline underline-offset-2"
+        >
+          Let us know
+        </a>
+        .
+      </p>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

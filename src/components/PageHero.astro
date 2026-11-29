@@ -1,0 +1,35 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  /** Optional small note rendered under the description, e.g. a last-updated date. */
+  note?: string;
+}
+
+const { eyebrow, title, description, note } = Astro.props;
+---
+
+<section class="mb-8 py-8 px-4 sm:py-10 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+  <div class="relative z-10 max-w-2xl mx-auto">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-elevated/90 backdrop-blur border border-hairline shadow-2xs mb-4">
+      <span class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-link uppercase tracking-wider">
+        <span class="w-1.5 h-1.5 rounded-full bg-link"></span>
+        {eyebrow}
+      </span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-2.5 font-display">
+      {title}
+    </h1>
+    <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
+      {description}
+    </p>
+    {
+      note && (
+        <p class="mt-4 font-mono text-[11px] uppercase tracking-wider text-mute">
+          {note}
+        </p>
+      )
+    }
+  </div>
+</section>

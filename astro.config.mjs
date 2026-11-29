@@ -6,7 +6,12 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://onlinedayscalculator.com',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // Error pages should never appear in the sitemap.
+      filter: (page) => !/\/(404|500)\/?$/.test(page),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -1,0 +1,191 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import PageHero from "../components/PageHero.astro";
+
+const CONTACT_EMAIL = "hello@onlinedayscalculator.com";
+
+const TOPICS = [
+  {
+    title: "Report a holiday error",
+    body: "A date is wrong, missing or has changed for your country. Include the country, year and the official source if you have one.",
+    link: { href: "/holidays", label: "Check the holiday list" },
+    subject: "Holiday correction",
+  },
+  {
+    title: "Suggest a feature",
+    body: "A calculation you need that the site does not cover yet — a new unit, a different working week or another country calendar.",
+    link: { href: "/add-subtract", label: "See current tools" },
+    subject: "Feature suggestion",
+  },
+  {
+    title: "Privacy request",
+    body: "Ask what information we hold about you, request a correction, or ask us to delete an email you have sent.",
+    link: { href: "/privacy", label: "Read the privacy policy" },
+    subject: "Privacy request",
+  },
+];
+---
+
+<Layout
+  title="Contact Us"
+  description="Contact Days Calculator to report a holiday error, suggest a feature, ask a question or make a privacy request. Email us and we will reply."
+  keywords={[
+    "contact days calculator",
+    "report holiday error",
+    "date calculator support",
+  ]}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Contact", url: "/contact" },
+  ]}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
+    <SiteHeader />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <PageHero
+        eyebrow="Contact"
+        title="Contact Us"
+        description="Corrections, questions and ideas are all welcome. Email is the fastest way to reach us."
+      />
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <section class="card-elevated lg:col-span-3" aria-labelledby="contact-email">
+          <span class="mono-eyebrow text-mute block mb-2">Email</span>
+          <h2
+            id="contact-email"
+            class="text-xl font-bold text-ink tracking-tight font-display mb-3"
+          >
+            Write to us
+          </h2>
+          <p class="text-sm leading-relaxed text-body mb-5">
+            Send your message to the address below. We read everything that
+            arrives and reply to most messages within a few business days.
+          </p>
+
+          <a
+            href={`mailto:${CONTACT_EMAIL}?subject=Days%20Calculator%20enquiry`}
+            class="flex items-center justify-between gap-3 p-4 rounded-lg bg-canvas border border-hairline hover:border-link/50 transition-colors group"
+          >
+            <span class="min-w-0">
+              <span class="block text-[11px] font-mono uppercase tracking-wider text-mute mb-1">
+                Email address
+              </span>
+              <span class="block font-mono text-sm sm:text-base font-semibold text-ink break-all group-hover:text-link transition-colors">
+                {CONTACT_EMAIL}
+              </span>
+            </span>
+            <svg
+              class="w-5 h-5 text-mute group-hover:text-link transition-colors shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+          </a>
+
+          <p class="text-xs leading-relaxed text-mute mt-4">
+            We do not use a contact form, so there is nothing to submit and no
+            data collected by this page. Your email is sent from your own mail
+            app and lands in our inbox.
+          </p>
+        </section>
+
+        <section class="card lg:col-span-2" aria-labelledby="contact-include">
+          <span class="mono-eyebrow text-mute block mb-2">Before you send</span>
+          <h2
+            id="contact-include"
+            class="text-lg font-bold text-ink tracking-tight font-display mb-4"
+          >
+            What to include
+          </h2>
+          <ul class="space-y-3 text-sm leading-relaxed text-body">
+            <li class="flex gap-2.5">
+              <span class="text-link shrink-0 font-semibold">1</span>
+              <span>The page or tool you were using.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-link shrink-0 font-semibold">2</span>
+              <span>The dates and country involved, if the question is about a calculation.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-link shrink-0 font-semibold">3</span>
+              <span>What you expected and what you saw instead.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-link shrink-0 font-semibold">4</span>
+              <span>A screenshot, if the problem is visual.</span>
+            </li>
+          </ul>
+          <p class="text-xs leading-relaxed text-mute mt-4 pt-4 border-t border-hairline">
+            Please do not send passwords, payment details or other sensitive
+            information in an email.
+          </p>
+        </section>
+      </div>
+
+      <section class="mt-6" aria-labelledby="contact-topics">
+        <h2
+          id="contact-topics"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-4"
+        >
+          Common reasons to get in touch
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {
+            TOPICS.map((topic) => (
+              <div class="card flex flex-col">
+                <h3 class="font-semibold text-sm text-ink mb-2">{topic.title}</h3>
+                <p class="text-sm leading-relaxed text-body mb-4 flex-1">
+                  {topic.body}
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-hairline">
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(topic.subject)}`}
+                    class="text-xs font-semibold text-link hover:text-link-deep underline underline-offset-2"
+                  >
+                    Email us
+                  </a>
+                  <a
+                    href={topic.link.href}
+                    class="text-xs text-mute hover:text-ink transition-colors"
+                  >
+                    {topic.link.label} →
+                  </a>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="card mt-6" aria-labelledby="contact-faster">
+        <h2
+          id="contact-faster"
+          class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+        >
+          Maybe the answer is already here
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl mb-4">
+          Most questions are about how calendar days, business days and holidays
+          are counted. The FAQ on the calculator page covers those in detail, and
+          the guides explain the method behind every result.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <a href="/#faq" class="btn-secondary">Read the FAQ</a>
+          <a href="/" class="btn-ghost-sm">Open the calculator</a>
+        </div>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>
