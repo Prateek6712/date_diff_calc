@@ -3,6 +3,7 @@ import DatePicker from "../components/DatePicker.astro";
 import HolidayList from "../components/HolidayList.astro";
 import Layout from "../layouts/Layout.astro";
 import CountrySelector from "../components/CountrySelector.astro";
+import Logo from "../components/Logo.astro";
 import { COUNTRIES } from "../data/holidays";
 
 const KEYWORDS = [
@@ -21,6 +22,26 @@ const KEYWORDS = [
 
 const FAQS = [
   {
+    question: "How do I use the days calculator?",
+    answer:
+      "Pick a start date in the first date picker, then pick an end date in the second one or choose a preset such as +7, +30 or End of Month. Press Calculate Difference and the results panel instantly shows calendar days, business days, weekend days, full weeks, holidays in the range, and the same span in hours, minutes and seconds. Choose your country first if you want public holidays removed from the working day count.",
+  },
+  {
+    question: "How do I check how many days?",
+    answer:
+      "Enter the earlier date as the start date and the later date as the end date, then press Calculate Difference. The large number at the top of the results is the exact count of calendar days between them. Tick Include end day if both dates should count, and read the Business Days tile when you only need Monday to Friday.",
+  },
+  {
+    question: "How do I calculate days?",
+    answer:
+      "Subtract the earlier date from the later one. This calculator converts both dates to midnight timestamps, subtracts them and divides by 86,400,000 — the milliseconds in one day — so leap years and daylight saving changes are handled automatically. To do it by hand, count the days left in the first month, add the full months in between, then add the days used in the final month.",
+  },
+  {
+    question: "How to calculate days left?",
+    answer:
+      "Set the start date to today with the Today shortcut and set the end date to your deadline, event or holiday. The calendar day total is the number of days left. For working days remaining, keep the business day option enabled and select your country so weekends and public holidays are excluded from the count.",
+  },
+  {
     question: "How many days are between two dates?",
     answer:
       "Enter the earlier date as the start date and the later date as the end date, then press Calculate Difference. The calculator subtracts one from the other and shows the exact number of calendar days, plus the same span in weeks, months, hours and seconds.",
@@ -36,6 +57,26 @@ const FAQS = [
       "Calendar days count every day in the range, including weekends. Business days skip Saturdays and Sundays, and can also skip public holidays for the country you select. Both figures appear in the results panel.",
   },
   {
+    question: "Is there a free business days calculator?",
+    answer:
+      "Yes. This page includes a free business days calculator with no sign-up and no usage limit. Enter two dates, keep the working day option enabled and choose your country; it counts Monday to Friday and removes the public holidays that fall inside the range. Weekend days and total calendar days are shown next to the business day total so you can compare them.",
+  },
+  {
+    question: "Is there a free working days calculator?",
+    answer:
+      "Yes — working days and business days are the same figure in this tool, so one free calculator answers both. It skips Saturdays and Sundays, subtracts the national holidays for the country you select, and suits payroll periods, SLAs, delivery windows and leave planning. The Add / Subtract page also counts working days when you need to find a target date.",
+  },
+  {
+    question: "Can I exclude public holidays from business days?",
+    answer:
+      "Yes. Choose your country at the top of the page and keep the exclude holidays option enabled. The working day count then removes both weekends and the national holidays inside your range.",
+  },
+  {
+    question: "How do I calculate days till a holiday?",
+    answer:
+      "Open the Holidays tab on this page or the National Holidays page and pick your country and year. Every holiday row shows a live countdown, such as In 24 days or Tomorrow, so there is nothing to work out. To count the days from a different starting date, copy the holiday date into the End Date picker on the Date Difference tab.",
+  },
+  {
     question: "How do I calculate how many days I have been alive?",
     answer:
       "Set your date of birth as the start date, set today as the end date, and read the total calendar days. The breakdown line also shows your age in years, months and days.",
@@ -49,11 +90,6 @@ const FAQS = [
     question: "Is this days calculator free and private?",
     answer:
       "Yes. The days calculator is free, needs no account and runs entirely in your browser. Your dates are never uploaded, so you can use it for payroll, medical or personal dates.",
-  },
-  {
-    question: "Can I exclude public holidays from business days?",
-    answer:
-      "Yes. Choose your country at the top of the page and keep the exclude holidays option enabled. The working day count then removes both weekends and the national holidays inside your range.",
   },
   {
     question: "How is this different from the Google days calculator?",
@@ -76,14 +112,12 @@ const FAQS = [
     <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
       <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
         <!-- Logo & Title -->
-        <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-md bg-ink text-canvas flex items-center justify-center font-mono font-bold text-xs shadow-sm">
-            D
-          </div>
-          <span class="font-semibold text-sm tracking-tight text-ink">
+        <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
+          <Logo />
+          <span class="font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
             Days Calculator
           </span>
-        </div>
+        </a>
 
         <!-- Navigation Tabs -->
         <nav class="hidden md:flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60">
@@ -1029,23 +1063,47 @@ const FAQS = [
         </div>
 
         <!-- FAQ -->
-        <div class="card mt-6" id="faq">
+        <section class="card mt-6" id="faq" aria-labelledby="faq-heading">
+          <span class="mono-eyebrow text-mute block mb-2">FAQ</span>
           <h2
-            class="text-lg font-bold text-ink tracking-tight font-display mb-5"
+            id="faq-heading"
+            class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-2"
           >
             Frequently Asked Questions
           </h2>
-          <div class="divide-y divide-hairline">
-            {FAQS.map((faq) => (
-              <div class="py-4 first:pt-0 last:pb-0">
-                <h3 class="font-semibold text-ink text-sm mb-1.5">
-                  {faq.question}
-                </h3>
-                <p class="text-sm leading-relaxed text-body">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+          <p class="text-sm leading-relaxed text-body max-w-3xl mb-5">
+            Short answers about using the days calculator, counting business and
+            working days, and finding how many days remain until a deadline or
+            public holiday. Prefer to browse instead of read? Jump to the{' '}
+            <a
+              href="/holidays"
+              class="text-link hover:text-link-deep underline underline-offset-2"
+            >
+              national holidays countdown
+            </a>
+            .
+          </p>
+          <dl class="divide-y divide-hairline">
+            {FAQS.map((faq) => {
+              const slug = faq.question
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "");
+              return (
+                <div id={`faq-${slug}`} class="py-4 first:pt-0 last:pb-0">
+                  <dt>
+                    <h3 class="font-semibold text-ink text-sm mb-1.5">
+                      {faq.question}
+                    </h3>
+                  </dt>
+                  <dd class="text-sm leading-relaxed text-body">
+                    {faq.answer}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </section>
       </section>
     </main>
 

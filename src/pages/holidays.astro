@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import CountrySelector from "../components/CountrySelector.astro";
+import Logo from "../components/Logo.astro";
 import { COUNTRIES, HOLIDAYS_BY_COUNTRY } from "../data/holidays";
 
 interface Props {
@@ -33,16 +34,12 @@ const { country = "US", year = new Date().getFullYear().toString() } =
     <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
       <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
         <!-- Logo & Title -->
-        <div class="flex items-center gap-2.5">
-          <a href="/" class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-md bg-ink text-canvas flex items-center justify-center font-mono font-bold text-xs shadow-sm">
-              D
-            </div>
-            <span class="font-semibold text-sm tracking-tight text-ink">
-              Days Calculator
-            </span>
-          </a>
-        </div>
+        <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
+          <Logo />
+          <span class="font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
+            Days Calculator
+          </span>
+        </a>
 
         <!-- Navigation Tabs -->
         <nav class="hidden md:flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60">
