@@ -4,9 +4,73 @@ import HolidayList from "../components/HolidayList.astro";
 import Layout from "../layouts/Layout.astro";
 import CountrySelector from "../components/CountrySelector.astro";
 import { COUNTRIES } from "../data/holidays";
+
+const KEYWORDS = [
+  "days calculator",
+  "business days calculator",
+  "how many days calculator",
+  "number of days calculator",
+  "hours to days calculator",
+  "how many days since calculator",
+  "days difference calculator",
+  "how many days have i been alive calculator",
+  "google days calculator",
+  "days between two dates",
+  "working days calculator",
+];
+
+const FAQS = [
+  {
+    question: "How many days are between two dates?",
+    answer:
+      "Enter the earlier date as the start date and the later date as the end date, then press Calculate Difference. The calculator subtracts one from the other and shows the exact number of calendar days, plus the same span in weeks, months, hours and seconds.",
+  },
+  {
+    question: "Does the days calculator include the end date?",
+    answer:
+      "By default the end date is not counted, so the result is the elapsed time between the dates. Tick Include end day to add one day — useful for hotel nights, leave days or project schedules.",
+  },
+  {
+    question: "What is the difference between calendar days and business days?",
+    answer:
+      "Calendar days count every day in the range, including weekends. Business days skip Saturdays and Sundays, and can also skip public holidays for the country you select. Both figures appear in the results panel.",
+  },
+  {
+    question: "How do I calculate how many days I have been alive?",
+    answer:
+      "Set your date of birth as the start date, set today as the end date, and read the total calendar days. The breakdown line also shows your age in years, months and days.",
+  },
+  {
+    question: "How do I convert hours to days?",
+    answer:
+      "Divide the number of hours by 24, because one day has 24 hours. The calculator does it for you: every result includes total hours, minutes and seconds, so 72 hours reads as 3 days.",
+  },
+  {
+    question: "Is this days calculator free and private?",
+    answer:
+      "Yes. The days calculator is free, needs no account and runs entirely in your browser. Your dates are never uploaded, so you can use it for payroll, medical or personal dates.",
+  },
+  {
+    question: "Can I exclude public holidays from business days?",
+    answer:
+      "Yes. Choose your country at the top of the page and keep the exclude holidays option enabled. The working day count then removes both weekends and the national holidays inside your range.",
+  },
+  {
+    question: "How is this different from the Google days calculator?",
+    answer:
+      "A search engine answer usually handles a single subtraction. This how many days calculator adds business days, holiday-aware working days, an hours to days converter, an age counter and a date add or subtract page.",
+  },
+];
 ---
 
-<Layout title="Days Calculator - Calculate Duration Between Two Dates & Holidays">
+<Layout
+  title="Days Calculator – Date Difference & Business Days Calculator"
+  description="Free days calculator to count the number of days between two dates. Get calendar days, business days, weekend days, weeks, and hours instantly — no sign-up, no data uploaded."
+  keywords={KEYWORDS}
+  faqs={FAQS}
+  breadcrumbs={[{ name: "Home", url: "/" }]}
+  imageAlt="Days Calculator – count days between two dates, business days and hours"
+>
   <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
     <!-- Top Navigation Bar -->
     <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
@@ -24,7 +88,7 @@ import { COUNTRIES } from "../data/holidays";
         <!-- Navigation Tabs -->
         <nav class="hidden md:flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60">
           <a
-            href="/?tab=duration"
+            href="/"
             data-tab="duration"
             class="tab-pill active text-xs px-3 py-1 rounded-md font-medium transition-colors"
           >
@@ -44,7 +108,7 @@ import { COUNTRIES } from "../data/holidays";
             <span>Date Difference</span>
           </a>
           <a
-            href="/?tab=add-subtract"
+            href="/add-subtract"
             data-tab="add-subtract"
             class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
           >
@@ -134,14 +198,14 @@ import { COUNTRIES } from "../data/holidays";
       <div class="md:hidden border-t border-hairline/60 px-4 py-2 flex items-center justify-center">
         <nav class="flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60 w-full justify-around">
           <a
-            href="/?tab=duration"
+            href="/"
             data-tab="duration"
             class="tab-pill active text-xs flex-1 justify-center"
           >
             <span>Duration</span>
           </a>
           <a
-            href="/?tab=add-subtract"
+            href="/add-subtract"
             data-tab="add-subtract"
             class="tab-pill text-xs flex-1 justify-center"
           >
@@ -174,12 +238,12 @@ import { COUNTRIES } from "../data/holidays";
             </span>
           </div>
           <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-2.5 font-display">
-            Days Calculator
+            Days Calculator: Count Days Between Two Dates
           </h1>
           <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
-            Calculate the exact time between two dates in days, working days,
-            weeks, and hours. Includes live countdowns for national holidays
-            worldwide.
+            Find out exactly how many days are between two dates. This free days
+            calculator also counts business days, weekends, weeks, hours and
+            national holidays — calculated instantly in your browser.
           </p>
         </div>
       </section>
@@ -683,56 +747,303 @@ import { COUNTRIES } from "../data/holidays";
         </div>
       </div>
 
-      <!-- SEO / Info Section -->
-      <section class="mt-12 card">
-        <h2 class="text-base font-bold text-ink mb-4 font-display flex items-center gap-2">
-          <svg
-            class="w-4 h-4 text-link"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
+      <!-- SEO / Content Section -->
+      <section class="mt-12" aria-labelledby="days-calculator-guide">
+        <!-- Intro -->
+        <div class="card">
+          <span class="mono-eyebrow text-mute block mb-2">Guide</span>
+          <h2
+            id="days-calculator-guide"
+            class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-4"
           >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-          About Days Calculator & Calculation Methods
-        </h2>
+            What Is a Days Calculator?
+          </h2>
+          <div class="max-w-3xl space-y-4 text-sm leading-relaxed text-body">
+            <p>
+              A <strong class="text-ink font-semibold">days calculator</strong> is a tool
+              with a single job: it tells you how many days lie between two
+              calendar dates. Pick a start date, pick an end date, and the
+              calculator subtracts one from the other to give an exact number —
+              no counting boxes on a wall planner and no guessing whether a
+              month has 28, 30 or 31 days.
+            </p>
+            <p>
+              This page is more than a basic subtraction. It works as a
+              <strong class="text-ink font-semibold">how many days calculator</strong>,
+              a <strong class="text-ink font-semibold">days difference calculator</strong>,
+              a <strong class="text-ink font-semibold">number of days calculator</strong>{' '}
+              and a
+              <strong class="text-ink font-semibold">business days calculator</strong>{' '}
+              in one place. Every result appears in calendar days, weeks and
+              days, months and years, and in hours, minutes and seconds — so the
+              same answer works for a quick question, a legal deadline or a
+              payroll timesheet. Everything runs locally in your browser, so the
+              dates you enter never leave your device.
+            </p>
+          </div>
+        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-body leading-relaxed">
-          <div>
-            <h3 class="font-semibold text-ink mb-1.5 text-sm">
-              Gregorian Calendar Math
-            </h3>
-            <p>
-              Calculates the exact duration between dates using standard
-              Gregorian calendar rules. Automatically handles leap years (such
-              as February 29th) and variable month lengths (28, 30, or 31 days).
+        <!-- How to use + calendar vs business days -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+          <div class="card">
+            <h2
+              class="text-lg font-bold text-ink tracking-tight font-display mb-4"
+            >
+              How to Use the Days Calculator
+            </h2>
+            <ol class="space-y-3 text-sm leading-relaxed text-body list-none">
+              <li class="flex gap-3">
+                <span
+                  class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5"
+                  >1</span
+                >
+                <span>
+                  <strong class="text-ink font-semibold">Set the start date.</strong>{' '}
+                  Type it in or open the calendar and click a day; the Today and
+                  Yesterday shortcuts sit above the input.
+                </span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5"
+                  >2</span
+                >
+                <span>
+                  <strong class="text-ink font-semibold">Set the end date.</strong>{' '}
+                  Use the second picker or a preset: +7, +14, +30, +60 or +90
+                  days, end of month, or end of year.
+                </span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5"
+                  >3</span
+                >
+                <span>
+                  <strong class="text-ink font-semibold">Include the end day</strong>{' '}
+                  only if you need an inclusive range; it adds one day to the
+                  total.
+                </span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5"
+                  >4</span
+                >
+                <span>
+                  <strong class="text-ink font-semibold">Pick your country.</strong>{' '}
+                  This decides which public holidays are removed from the working
+                  day count.
+                </span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5"
+                  >5</span
+                >
+                <span>
+                  <strong class="text-ink font-semibold">Read the results.</strong>{' '}
+                  Calendar days, business days, weekends, weeks, holidays, hours
+                  and percent of a year.
+                </span>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5"
+                  >6</span
+                >
+                <span>
+                  <strong class="text-ink font-semibold">Copy or reset.</strong>{' '}
+                  Copy Summary copies a plain-text result; Reset returns to today
+                  plus 30 days.
+                </span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h2
+              class="text-lg font-bold text-ink tracking-tight font-display mb-4"
+            >
+              Calendar Days vs. Business Days
+            </h2>
+            <p class="text-sm leading-relaxed text-body mb-4">
+              The same date range produces three different numbers. Knowing which
+              one you need is the difference between a correct deadline and a
+              missed one.
+            </p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-hairline">
+                    <th class="py-2 pr-3 font-mono uppercase tracking-wider text-[10px] text-mute font-semibold">Type</th>
+                    <th class="py-2 pr-3 font-mono uppercase tracking-wider text-[10px] text-mute font-semibold">What it counts</th>
+                    <th class="py-2 font-mono uppercase tracking-wider text-[10px] text-mute font-semibold">Best for</th>
+                  </tr>
+                </thead>
+                <tbody class="text-body leading-relaxed">
+                  <tr class="border-b border-hairline/60">
+                    <td class="py-2.5 pr-3 font-semibold text-ink whitespace-nowrap">Calendar days</td>
+                    <td class="py-2.5 pr-3">Every date in the range, weekends included</td>
+                    <td class="py-2.5">Age, travel, pregnancy, deadlines</td>
+                  </tr>
+                  <tr class="border-b border-hairline/60">
+                    <td class="py-2.5 pr-3 font-semibold text-ink whitespace-nowrap">Business days</td>
+                    <td class="py-2.5 pr-3">Monday to Friday, minus public holidays</td>
+                    <td class="py-2.5">Contracts, SLAs, delivery windows</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-3 font-semibold text-ink whitespace-nowrap">Working days</td>
+                    <td class="py-2.5 pr-3">The same as business days in this tool</td>
+                    <td class="py-2.5">Payroll, invoicing, leave planning</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-sm leading-relaxed text-body mt-4">
+              A calendar day is a full 24-hour period, so it always counts.
+              Business days skip Saturday and Sunday because no one works the
+              weekend — and most public holidays behave the same way.
             </p>
           </div>
-          <div>
-            <h3 class="font-semibold text-ink mb-1.5 text-sm">
-              Business vs Calendar Days
-            </h3>
+        </div>
+
+        <!-- Capabilities -->
+        <div class="card mt-6">
+          <h2
+            class="text-lg font-bold text-ink tracking-tight font-display mb-5"
+          >
+            What This Days Calculator Can Do
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+            <div>
+              <h3 class="font-semibold text-ink mb-1.5 text-sm">
+                Days Difference Calculator
+              </h3>
+              <p class="text-sm leading-relaxed text-body">
+                Give it any two dates — 3 January and 31 December, a contract
+                signature and its expiry — and it returns the gap between them.
+                Dates are normalised to midnight, so the answer stays exact
+                across daylight saving, short months and leap years.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-ink mb-1.5 text-sm">
+                Business Days Calculator
+              </h3>
+              <p class="text-sm leading-relaxed text-body">
+                Keep the working-day option on and the range is recounted with
+                Saturdays and Sundays removed. Choose a country and its public
+                holidays are skipped too, so a project spanning Christmas does
+                not count it as a working day. Use it for SLAs, delivery windows
+                and invoicing.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-ink mb-1.5 text-sm">
+                Number of Days Calculator
+              </h3>
+              <p class="text-sm leading-relaxed text-body">
+                Need the total including both ends? Tick Include end day. A
+                hotel stay from Friday to Sunday is two elapsed days but three
+                days of counting; a leave request from Monday to Friday is four
+                elapsed days but five of allowance.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-ink mb-1.5 text-sm">
+                Hours to Days Calculator
+              </h3>
+              <p class="text-sm leading-relaxed text-body">
+                The alternative units panel converts the duration into hours,
+                minutes and seconds. Since a day holds 24 hours, 72 hours is 3
+                days and 100 hours is 4 days and 4 hours. Use it for shift
+                planning, overtime or flight times.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-ink mb-1.5 text-sm">
+                How Many Days Since Calculator
+              </h3>
+              <p class="text-sm leading-relaxed text-body">
+                Set the start date to a past event and the end date to today to
+                use it as a how many days since calculator. It answers questions
+                like how many days since a wedding, a quit date or a software
+                release, and the include-end-day toggle decides whether the
+                event day counts.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-semibold text-ink mb-1.5 text-sm">
+                How Many Days Have I Been Alive Calculator
+              </h3>
+              <p class="text-sm leading-relaxed text-body">
+                Set the start date to a birth date and the end date to today and
+                the tool becomes a how many days have I been alive calculator.
+                You get total days alive, the same span in weeks and hours, and
+                an age breakdown in years, months and days.
+              </p>
+            </div>
+            <div class="md:col-span-2 pt-4 border-t border-hairline">
+              <h3 class="font-semibold text-ink mb-1.5 text-sm">
+                A Better Google Days Calculator
+              </h3>
+              <p class="text-sm leading-relaxed text-body">
+                Searching for a google days calculator usually returns a single
+                subtraction with no context. This tool adds business days,
+                holiday-aware working days, an hours to days converter, an age
+                counter and a
+                <a href="/add-subtract" class="text-link hover:text-link-deep underline underline-offset-2">date add or subtract</a>{' '}
+                page. You can also
+                <a href="/holidays" class="text-link hover:text-link-deep underline underline-offset-2">browse national holidays</a>{' '}
+                by country and year.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Methodology -->
+        <div class="card mt-6">
+          <h2
+            class="text-lg font-bold text-ink tracking-tight font-display mb-3"
+          >
+            How the Days Calculator Counts Days
+          </h2>
+          <div class="max-w-3xl space-y-4 text-sm leading-relaxed text-body">
             <p>
-              Calendar days count every single 24-hour period. Business days
-              exclude Saturdays and Sundays, and can optionally skip public
-              holidays for your selected country (US, France, Italy, India,
-              etc.).
+              Each date is converted to a timestamp at midnight, the earlier date
+              is subtracted from the later one, and the difference is divided by
+              86,400,000 — the milliseconds in a day. Rounding to the nearest
+              whole number absorbs daylight saving shifts, so the result is a
+              clean integer rather than 29.999 days.
+            </p>
+            <p>
+              Weekends use the standard weekday index, where Sunday is 0 and
+              Saturday is 6. Holidays are matched against a fixed calendar for
+              your country, which is why switching from the United States to the
+              United Kingdom can change the working day total. Leap years need no
+              special handling: 29 February simply exists and is counted like any
+              other date.
             </p>
           </div>
-          <div>
-            <h3 class="font-semibold text-ink mb-1.5 text-sm">
-              International Holiday Support
-            </h3>
-            <p>
-              Includes national and federal holiday schedules for the United
-              States, France, Italy, India, United Kingdom, Germany, Canada, and
-              Australia with live countdowns and work schedule adjustments.
-            </p>
+        </div>
+
+        <!-- FAQ -->
+        <div class="card mt-6" id="faq">
+          <h2
+            class="text-lg font-bold text-ink tracking-tight font-display mb-5"
+          >
+            Frequently Asked Questions
+          </h2>
+          <div class="divide-y divide-hairline">
+            {FAQS.map((faq) => (
+              <div class="py-4 first:pt-0 last:pb-0">
+                <h3 class="font-semibold text-ink text-sm mb-1.5">
+                  {faq.question}
+                </h3>
+                <p class="text-sm leading-relaxed text-body">{faq.answer}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -926,28 +1237,38 @@ import { COUNTRIES } from "../data/holidays";
 
     tabButtons.forEach((btn) => {
       btn.addEventListener("click", (e) => {
-        const anchor = btn as HTMLAnchorElement;
-        if (anchor.href) {
-          // If it's the holidays page route link, allow natural browser navigation
-          if (anchor.getAttribute("href")?.includes("/holidays")) {
-            return;
-          }
-          // Otherwise prevent default and handle in-page tab switching
-          e.preventDefault();
+        const anchor = e.currentTarget as HTMLAnchorElement;
+        const tab = getButtonTab(anchor);
+        if (!tab) return;
+
+        // Get current country from URL or localStorage
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentCountry = urlParams.get("country") || localStorage.getItem("selected_country") || "US";
+
+        // Only handle links that stay on this page. Real routes
+        // (e.g. /add-subtract, /holidays) navigate normally but with country param.
+        const targetPath = anchor.pathname;
+        if (targetPath !== "/" && targetPath !== "") {
+          // For navigation to other pages, preserve country in URL
+          try {
+            const dest = new URL(anchor.href, window.location.origin);
+            if (currentCountry && currentCountry !== "US") {
+              dest.searchParams.set("country", currentCountry);
+              anchor.href = dest.toString();
+            }
+          } catch (err) {}
+          return;
         }
 
-        const tab = getButtonTab(btn);
-        if (tab) {
-          // Update URL and switch tab
-          const url = new URL(window.location.href);
-          if (tab !== "duration") {
-            url.searchParams.set("tab", tab);
-          } else {
-            url.searchParams.delete("tab");
-          }
-          window.history.pushState({}, "", url);
-          switchTab(tab);
+        e.preventDefault();
+        const url = new URL(window.location.href);
+        if (tab !== "duration") {
+          url.searchParams.set("tab", tab);
+        } else {
+          url.searchParams.delete("tab");
         }
+        window.history.pushState({}, "", url);
+        switchTab(tab);
       });
     });
 

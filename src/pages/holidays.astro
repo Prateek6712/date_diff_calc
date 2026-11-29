@@ -12,7 +12,22 @@ const { country = "US", year = new Date().getFullYear().toString() } =
   Astro.props;
 ---
 
-<Layout title="Holidays - National Holiday Countdowns">
+<Layout
+  title="National Holidays Countdown by Country"
+  description="See national and federal holidays for the US, UK, Canada, Australia, France, Germany, India and Italy, with live countdowns showing exactly how many days remain until each one."
+  keywords={[
+    "national holidays",
+    "holiday countdown",
+    "days until holiday",
+    "how many days until christmas",
+    "public holidays 2026",
+    "days calculator",
+  ]}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "National Holidays", url: "/holidays" },
+  ]}
+>
   <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
     <!-- Top Navigation Bar -->
     <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
@@ -452,5 +467,21 @@ const { country = "US", year = new Date().getFullYear().toString() } =
         renderHolidaysHub(holidayYearSelect.value);
       });
     }
+
+    // Carry country in nav links
+    document.querySelectorAll(".tab-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const a = pill as HTMLAnchorElement;
+        if (a.href) {
+          try {
+            const dest = new URL(a.href, window.location.origin);
+            if (selectedCountryCode && selectedCountryCode !== "US") {
+              dest.searchParams.set("country", selectedCountryCode);
+              a.href = dest.toString();
+            }
+          } catch (err) {}
+        }
+      });
+    });
   });
 </script>

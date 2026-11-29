@@ -1,39 +1,118 @@
 ---
 interface Props {
   siteUrl?: string;
+  faqs?: { question: string; answer: string }[];
+  breadcrumbs?: { name: string; url: string }[];
 }
 
-const { siteUrl = 'https://onlinedayscalculator.com' } = Astro.props;
+const {
+  siteUrl = 'https://onlinedayscalculator.com',
+  faqs = [],
+  breadcrumbs = [],
+} = Astro.props;
+
+const organization = {
+  '@type': 'Organization',
+  '@id': `${siteUrl}/#organization`,
+  name: 'Days Calculator',
+  url: siteUrl,
+  logo: {
+    '@type': 'ImageObject',
+    url: `${siteUrl}/og-image.png`,
+    width: 1200,
+    height: 630,
+  },
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': `${siteUrl}/#website`,
+  url: siteUrl,
+  name: 'Days Calculator',
+  description:
+    'Free online days calculator for date differences, business days, working days, hours to days, and national holiday countdowns.',
+  publisher: { '@id': `${siteUrl}/#organization` },
+  inLanguage: 'en',
+};
+
+const webApplication = {
+  '@type': 'WebApplication',
+  '@id': `${siteUrl}/#app`,
+  name: 'Days Calculator',
+  alternateName: [
+    'Date Difference Calculator',
+    'Business Days Calculator',
+    'Days Between Dates Calculator',
+  ],
+  url: siteUrl,
+  description:
+    'Calculate exact date differences in days, weeks, months, working days, and hours. View live countdowns to US, UK, France, India, and other national holidays worldwide.',
+  applicationCategory: 'UtilityApplication',
+  applicationSubCategory: 'Date and Time Calculator',
+  operatingSystem: 'Web Browser',
+  browserRequirements: 'Requires JavaScript',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+  },
+  featureList: [
+    'Date difference calculator with calendar picker',
+    'Business/working days calculation (excludes weekends)',
+    'International holiday countdowns (US, UK, France, India, Germany, Canada, Australia)',
+    'Add/subtract days, weeks, months, years from any date',
+    'Hours, minutes and seconds conversion',
+    'Real-time holiday countdowns with local names',
+    'Copy/shareable result summary',
+  ],
+  screenshot: `${siteUrl}/og-image.png`,
+  publisher: { '@id': `${siteUrl}/#organization` },
+};
+
+const faqPage =
+  faqs.length > 0
+    ? {
+        '@type': 'FAQPage',
+        '@id': `${siteUrl}${Astro.url.pathname}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      }
+    : null;
+
+const breadcrumbList =
+  breadcrumbs.length > 0
+    ? {
+        '@type': 'BreadcrumbList',
+        '@id': `${siteUrl}${Astro.url.pathname}#breadcrumb`,
+        itemListElement: breadcrumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.name,
+          item: new URL(crumb.url, siteUrl).href,
+        })),
+      }
+    : null;
+
+const graph = [
+  organization,
+  website,
+  webApplication,
+  ...(faqPage ? [faqPage] : []),
+  ...(breadcrumbList ? [breadcrumbList] : []),
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': graph,
+};
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Days Calculator",
-  "alternateName": "Date Difference Calculator",
-  "url": siteUrl,
-  "description": "Calculate exact date differences in days, weeks, months, working days, and hours. View live countdowns to US, UK, France, India, and other national holidays worldwide.",
-  "applicationCategory": "UtilityApplication",
-  "operatingSystem": "Web Browser",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "availability": "https://schema.org/InStock"
-  },
-  "featureList": [
-    "Date difference calculator with calendar picker",
-    "Business/working days calculation (excludes weekends)",
-    "International holiday countdowns (US, UK, France, India, Germany, Canada, Australia)",
-    "Add/subtract days, weeks, months, years from any date",
-    "Real-time holiday countdowns with local names",
-    "Copy/shareable result summary"
-  ],
-  "screenshot": `${siteUrl}/og-image.png`,
-  "publisher": {
-    "@type": "Organization",
-    "name": "Days Calculator",
-    "url": siteUrl
-  }
-}, null, 2)} />
-</script>
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd, null, 2)} />

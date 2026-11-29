@@ -5,7 +5,21 @@ import CountrySelector from '../components/CountrySelector.astro';
 import { COUNTRIES } from '../data/holidays';
 ---
 
-<Layout title="Add / Subtract Days - Days Calculator">
+<Layout
+  title="Add or Subtract Days Calculator – Find Any Date"
+  description="Add or subtract days, weeks, months and years from any date. Free date calculator for deadlines, due dates and project milestones, with optional business day counting."
+  keywords={[
+    "add days calculator",
+    "subtract days from date",
+    "date calculator",
+    "business days calculator",
+    "days calculator",
+  ]}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Add or Subtract Days", url: "/add-subtract" },
+  ]}
+>
   <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
     <!-- Top Navigation Bar -->
     <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
