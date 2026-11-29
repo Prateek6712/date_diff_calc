@@ -1,0 +1,103 @@
+---
+interface Props {
+  isStartDate?: boolean;
+  label?: string;
+  id?: string;
+}
+
+const { isStartDate = true, label, id = isStartDate ? 'start' : 'end' } = Astro.props;
+---
+
+<div class="date-picker-wrapper relative" data-picker-id={id}>
+  <div class="flex items-center justify-between mb-2">
+    <label for={`${id}-date`} class="text-xs font-medium text-body uppercase tracking-wider font-mono">
+      {label || (isStartDate ? 'Start Date' : 'End Date')}
+    </label>
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        class="quick-date-btn text-[11px] px-2 py-0.5 rounded-sm bg-hairline-soft hover:bg-hairline text-body transition-colors"
+        data-action="today"
+        data-target={`${id}-date`}
+      >
+        Today
+      </button>
+      <button
+        type="button"
+        class="quick-date-btn text-[11px] px-2 py-0.5 rounded-sm bg-hairline-soft hover:bg-hairline text-body transition-colors"
+        data-action={isStartDate ? "yesterday" : "tomorrow"}
+        data-target={`${id}-date`}
+      >
+        {isStartDate ? 'Yesterday' : 'Tomorrow'}
+      </button>
+    </div>
+  </div>
+
+  <div class="relative flex items-center">
+    <input
+      type="date"
+      id={`${id}-date`}
+      class="text-input pr-10 cursor-pointer font-sans"
+    />
+    <button
+      type="button"
+      class="calendar-toggle-btn absolute right-2.5 p-1.5 text-mute hover:text-ink transition-colors rounded-sm cursor-pointer"
+aria-label="Toggle virtual calendar"
+title="Open virtual calendar"
+aria-expanded="false"
+data-target={id}
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Custom Virtual Calendar Popover (Hidden by default) -->
+  <div
+    id={`${id}-calendar-popover`}
+    class="calendar-popover hidden absolute top-full left-0 mt-2 z-50 w-72 max-w-[calc(100vw-2rem)] bg-canvas-elevated border border-hairline rounded-md p-3.5 shadow-xl transition-all"
+    style="display: none;"
+  >
+    <!-- Calendar Header -->
+    <div class="flex items-center justify-between mb-3 pb-2 border-b border-hairline">
+      <button
+        type="button"
+        class="cal-prev-month p-1 rounded-sm hover:bg-hairline-soft text-body hover:text-ink transition-colors"
+        aria-label="Previous month"
+        data-target={id}
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <span class="cal-month-year text-xs font-semibold text-ink font-mono uppercase tracking-wide" data-target={id}></span>
+      <button
+        type="button"
+        class="cal-next-month p-1 rounded-sm hover:bg-hairline-soft text-body hover:text-ink transition-colors cursor-pointer"
+        aria-label="Next month"
+        data-target={id}
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Weekday Headers -->
+    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-mute font-mono uppercase mb-1">
+      <div>Su</div>
+      <div>Mo</div>
+      <div>Tu</div>
+      <div>We</div>
+      <div>Th</div>
+      <div>Fr</div>
+      <div>Sa</div>
+    </div>
+
+    <!-- Calendar Days Grid -->
+    <div class="cal-days-grid grid grid-cols-7 gap-1 text-center text-xs" data-target={id}>
+      <!-- Dynamically populated by JS -->
+    </div>
+  </div>
+</div>

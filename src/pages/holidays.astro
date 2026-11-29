@@ -1,0 +1,453 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { COUNTRIES, HOLIDAYS_BY_COUNTRY } from "../data/holidays";
+
+interface Props {
+  country?: string;
+  year?: string;
+}
+
+const { country = "US", year = new Date().getFullYear().toString() } =
+  Astro.props;
+---
+
+<Layout title="Holidays - National Holiday Countdowns">
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
+      <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-2.5">
+          <a href="/" class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-md bg-ink text-canvas flex items-center justify-center font-mono font-bold text-xs shadow-sm">
+              D
+            </div>
+            <span class="font-semibold text-sm tracking-tight text-ink">
+              Days Calculator
+            </span>
+          </a>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="hidden md:flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60">
+          <a
+            href="/?tab=duration"
+            data-tab="duration"
+            class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            <span>Date Difference</span>
+          </a>
+          <a
+            href="/?tab=add-subtract"
+            data-tab="add-subtract"
+            class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+              />
+            </svg>
+            <span>Add / Subtract</span>
+          </a>
+          <a
+            href="/holidays"
+            data-tab="holidays"
+            class="tab-pill active text-xs px-3 py-1 rounded-md font-medium transition-colors"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+              />
+            </svg>
+            <span>Holidays</span>
+          </a>
+        </nav>
+
+        <!-- Right Controls: Country Selector & Theme Toggle -->
+        <div class="flex items-center gap-2">
+          <!-- Country Selector Dropdown -->
+          <div class="relative flex items-center">
+            <label for="country-select" class="sr-only">
+              Select Country for Holidays
+            </label>
+            <div class="flex items-center gap-1.5 bg-canvas-elevated hover:bg-hairline-soft border border-hairline rounded-md px-2.5 py-1 text-xs transition-colors shadow-2xs">
+              <span id="country-flag-icon" class="text-sm select-none">
+                🇺🇸
+              </span>
+              <select
+                id="country-select"
+                class="bg-transparent text-ink text-xs font-medium outline-none cursor-pointer pr-4 appearance-none"
+              >
+                {Object.values(COUNTRIES).map((c) => (
+                  <option value={c.code} class="bg-canvas-elevated text-ink">
+                    {c.name} ({c.code})
+                  </option>
+                ))}
+              </select>
+              <svg
+                class="w-3 h-3 text-mute pointer-events-none -ml-3.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Theme Toggle Button -->
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            class="w-8 h-8 rounded-full border border-hairline bg-canvas-elevated hover:bg-hairline-soft text-body hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Toggle dark mode"
+            title="Toggle dark/light mode"
+          >
+            <!-- Sun icon (visible in dark mode) -->
+            <svg
+              class="theme-icon-sun w-4 h-4 text-ink"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+              />
+            </svg>
+            <!-- Moon icon (visible in light mode) -->
+            <svg
+              class="theme-icon-moon w-4 h-4 text-ink"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Bar -->
+      <div class="md:hidden border-t border-hairline/60 px-4 py-2 flex items-center justify-center">
+        <nav class="flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline w-full justify-around">
+          <a
+            href="/?tab=duration"
+            data-tab="duration"
+            class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors flex-1 justify-center"
+          >
+            <span>Duration</span>
+          </a>
+          <a
+            href="/?tab=add-subtract"
+            data-tab="add-subtract"
+            class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors flex-1 justify-center"
+          >
+            <span>Add / Sub</span>
+          </a>
+          <a
+            href="/holidays"
+            data-tab="holidays"
+            class="tab-pill active text-xs px-3 py-1 rounded-md font-medium transition-colors flex-1 justify-center"
+          >
+            <span>Holidays</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <!-- Holiday Hub Header -->
+      <section class="mb-8 py-10 px-6 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-2.5 font-display">
+            National Holidays
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed">
+            View and count days to national holidays for your country
+          </p>
+        </div>
+      </section>
+
+      <!-- Holidays Hub Card -->
+      <div class="card-elevated mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-hairline">
+          <div>
+            <h2
+              id="holidays-hub-title"
+              class="text-lg font-bold text-ink flex items-center gap-2"
+            >
+              <span id="hub-flag">🇺🇸</span>
+              <span id="hub-country-name">United States</span> National Holidays
+            </h2>
+            <p id="holidays-hub-subtitle" class="text-xs text-mute mt-0.5">
+              Check exactly how many days remain until any national holiday.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label
+              for="holiday-year-select"
+              class="text-xs font-mono text-mute uppercase"
+            >
+              Year:
+            </label>
+            <select
+              id="holiday-year-select"
+              class="text-input py-1 px-2.5 text-xs w-auto font-mono cursor-pointer"
+            >
+              <option value="2025">2025</option>
+              <option value="2026" selected>
+                2026
+              </option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Holidays List Grid -->
+        <div id="holidays-hub-grid" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Back to Calculator Link -->
+      <div class="text-center">
+        <a
+          href="/"
+          class="btn-ghost-sm text-sm text-body hover:text-link transition-colors"
+        >
+          ← Back to Date Calculator
+        </a>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-hairline py-6 bg-canvas-elevated text-center text-xs text-mute mt-12 transition-colors duration-200">
+      <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 font-mono">
+          <span>Fast, private, client-side calculations</span>
+        </div>
+        <p class="text-[11px] text-faint">
+          © {new Date().getFullYear()} Days Calculator. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  </div>
+</Layout>
+
+<script>
+  import { COUNTRIES, HOLIDAYS_BY_COUNTRY } from "../data/holidays";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const countrySelect = document.getElementById(
+      "country-select",
+    ) as HTMLSelectElement | null;
+    const countryFlagIcon = document.getElementById("country-flag-icon");
+    const navHolidaysTabLabel = document.getElementById(
+      "mobile-holidays-tab-label",
+    );
+    const holidayCountryBadge = document.getElementById(
+      "holiday-country-badge",
+    );
+    const holidayCountrySubtitle = document.getElementById(
+      "holiday-country-subtitle",
+    );
+    const resHolidaysCardTitle = document.getElementById(
+      "res-holidays-card-title",
+    );
+    const holidaysHubTitle = document.getElementById("holidays-hub-title");
+    const hubFlag = document.getElementById("hub-flag");
+    const hubCountryName = document.getElementById("hub-country-name");
+
+    let selectedCountryCode = localStorage.getItem("selected_country") || "US";
+    if (!COUNTRIES[selectedCountryCode]) {
+      selectedCountryCode = "US";
+    }
+
+    function getSelectedCountry() {
+      return COUNTRIES[selectedCountryCode] || COUNTRIES.US;
+    }
+
+    function getCountryHolidays() {
+      return HOLIDAYS_BY_COUNTRY[selectedCountryCode] || HOLIDAYS_BY_COUNTRY.US;
+    }
+
+    function updateCountryUI() {
+      const c = getSelectedCountry();
+
+      if (countrySelect) countrySelect.value = c.code;
+      if (countryFlagIcon) countryFlagIcon.textContent = c.flag;
+      if (navHolidaysTabLabel)
+        navHolidaysTabLabel.textContent = `${c.code} Holidays`;
+      if (holidayCountryBadge) holidayCountryBadge.textContent = `${c.code}`;
+      if (holidayCountrySubtitle)
+        holidayCountrySubtitle.textContent = `${c.name} national holidays falling within the selected date range`;
+      if (resHolidaysCardTitle)
+        resHolidaysCardTitle.textContent = `${c.code} Holidays`;
+      if (hubFlag) hubFlag.textContent = c.flag;
+      if (hubCountryName) hubCountryName.textContent = c.name;
+
+      // Re-render holidays
+      const holidayYearSelect = document.getElementById(
+        "holiday-year-select",
+      ) as HTMLSelectElement | null;
+      const currentYear = holidayYearSelect ? holidayYearSelect.value : "2026";
+      renderHolidaysHub(currentYear);
+    }
+
+    if (countrySelect) {
+      countrySelect.addEventListener("change", () => {
+        selectedCountryCode = countrySelect.value;
+        localStorage.setItem("selected_country", selectedCountryCode);
+        updateCountryUI();
+      });
+    }
+
+    const holidayYearSelect = document.getElementById(
+      "holiday-year-select",
+    ) as HTMLSelectElement | null;
+    const holidaysHubGrid = document.getElementById("holidays-hub-grid");
+
+    function renderHolidaysHub(year: string) {
+      if (!holidaysHubGrid) return;
+      const countryHolidays = getCountryHolidays();
+      const yearHolidays = countryHolidays.filter((h) =>
+        h.date.startsWith(year),
+      );
+      const todayMid = new Date();
+      todayMid.setHours(0, 0, 0, 0);
+
+      if (yearHolidays.length === 0) {
+        const c = getSelectedCountry();
+        holidaysHubGrid.innerHTML = `
+        <div class="text-center py-8 text-xs text-mute italic">
+          No holidays recorded for ${c.name} in ${year}.
+        </div>
+      `;
+        return;
+      }
+
+      holidaysHubGrid.innerHTML = yearHolidays
+        .map((h) => {
+          const hDate = new Date(h.date + "T00:00:00");
+          const diffDays = Math.round(
+            (hDate.getTime() - todayMid.getTime()) / (1000 * 60 * 60 * 24),
+          );
+
+          let badgeHtml = "";
+          if (diffDays === 0) {
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-link text-white text-[11px] font-semibold">Today!</span>`;
+          } else if (diffDays === 1) {
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-link/10 text-link text-[11px] font-semibold">Tomorrow</span>`;
+          } else if (diffDays > 1) {
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-hairline-soft text-body text-[11px] font-medium font-mono">In ${diffDays} days</span>`;
+          } else {
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-hairline-soft/60 text-mute text-[11px] font-mono">${Math.abs(diffDays)}d ago</span>`;
+          }
+
+          const formatted = hDate.toLocaleDateString("en-US", {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+          const localNameHtml = h.localName
+            ? `<span class="text-xs text-mute italic font-normal ml-1">(${h.localName})</span>`
+            : "";
+
+          return `
+        <div class="p-3.5 rounded-lg bg-canvas border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-hairline transition-all">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-hairline-soft flex items-center justify-center text-ink text-xs font-mono font-bold">
+              ${hDate.getDate()}
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-sm text-ink">${h.name}</span>
+                ${localNameHtml}
+                <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-hairline-soft text-mute">${h.type}</span>
+                ${badgeHtml}
+              </div>
+              <span class="text-xs text-mute font-mono">${formatted}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="calc-to-holiday-btn btn-ghost-sm text-xs self-start sm:self-auto cursor-pointer"
+            data-date="${h.date}"
+            title="Calculate duration from today to ${h.name}"
+          >
+            Count Days
+            <svg class="w-3.5 h-3.5 text-mute" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+      `;
+        })
+        .join("");
+
+      // Attach click events to "Count Days" buttons
+      holidaysHubGrid.querySelectorAll(".calc-to-holiday-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const targetDate = b.getAttribute("data-date");
+          if (targetDate) {
+            localStorage.setItem("holiday_target_date", targetDate);
+            window.location.href = "/";
+          }
+        });
+      });
+    }
+
+    // Initialize
+    updateCountryUI();
+    if (holidayYearSelect) {
+      holidayYearSelect.addEventListener("change", () => {
+        renderHolidaysHub(holidayYearSelect.value);
+      });
+    }
+  });
+</script>

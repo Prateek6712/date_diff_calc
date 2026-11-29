@@ -1,0 +1,39 @@
+---
+interface Props {
+  siteUrl?: string;
+}
+
+const { siteUrl = 'https://onlinedayscalculator.com' } = Astro.props;
+---
+
+<script type="application/ld+json" set:html={JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Days Calculator",
+  "alternateName": "Date Difference Calculator",
+  "url": siteUrl,
+  "description": "Calculate exact date differences in days, weeks, months, working days, and hours. View live countdowns to US, UK, France, India, and other national holidays worldwide.",
+  "applicationCategory": "UtilityApplication",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  },
+  "featureList": [
+    "Date difference calculator with calendar picker",
+    "Business/working days calculation (excludes weekends)",
+    "International holiday countdowns (US, UK, France, India, Germany, Canada, Australia)",
+    "Add/subtract days, weeks, months, years from any date",
+    "Real-time holiday countdowns with local names",
+    "Copy/shareable result summary"
+  ],
+  "screenshot": `${siteUrl}/og-image.png`,
+  "publisher": {
+    "@type": "Organization",
+    "name": "Days Calculator",
+    "url": siteUrl
+  }
+}, null, 2)} />
+</script>

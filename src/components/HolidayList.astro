@@ -1,0 +1,26 @@
+---
+interface Props {
+  country?: string;
+}
+
+const { country = 'US' } = Astro.props;
+---
+
+<div id="holiday-section" class="card mt-6" style="display: none;">
+  <div class="flex items-center justify-between pb-4 mb-4 border-b border-hairline">
+    <div>
+      <h3 class="text-base font-semibold text-ink flex items-center gap-2">
+        <span>Federal & National Holidays</span>
+        <span id="holiday-country-badge" class="text-xs px-2 py-0.5 rounded-full bg-hairline text-mute font-mono font-normal">
+          {country}
+        </span>
+      </h3>
+      <p id="holiday-country-subtitle" class="text-xs text-mute mt-0.5">National holidays falling within the selected date range</p>
+    </div>
+    <span id="holiday-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-link/10 text-link font-medium font-mono">0 holidays</span>
+  </div>
+
+  <div id="holiday-list-container" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+    <!-- Populated dynamically -->
+  </div>
+</div>

@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: var(--color-canvas);
+  --color-canvas-elevated: var(--color-canvas-elevated);
+  --color-ink: var(--color-ink);
+  --color-body: var(--color-body);
+  --color-mute: var(--color-mute);
+  --color-faint: var(--color-faint);
+  --color-hairline: var(--color-hairline);
+  --color-hairline-soft: var(--color-hairline-soft);
+  --color-link: var(--color-link);
+  --color-link-deep: var(--color-link-deep);
+  --color-link-soft: var(--color-link-soft);
+  --color-violet: #7928ca;
+  --color-cyan: #50e3c2;
+  --color-pink: #ff0080;
+  --color-magenta: #eb367f;
+
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 100px;
+}
+
+:root {
+  --color-canvas: #fafafa;
+  --color-canvas-elevated: #ffffff;
+  --color-ink: #171717;
+  --color-body: #4d4d4d;
+  --color-mute: #8f8f8f;
+  --color-faint: #a1a1a1;
+  --color-hairline: #ebebeb;
+  --color-hairline-soft: #f2f2f2;
+  --color-link: #0070f3;
+  --color-link-deep: #0761d1;
+  --color-link-soft: rgba(0, 112, 243, 0.1);
+  --color-btn-primary-bg: #171717;
+  --color-btn-primary-text: #ffffff;
+  --color-btn-primary-hover: #333333;
+}
+
+html.dark {
+  --color-canvas: #0a0a0a;
+  --color-canvas-elevated: #141414;
+  --color-ink: #ededed;
+  --color-body: #a1a1a1;
+  --color-mute: #737373;
+  --color-faint: #444444;
+  --color-hairline: #262626;
+  --color-hairline-soft: #1c1c1c;
+  --color-link: #3291ff;
+  --color-link-deep: #0070f3;
+  --color-link-soft: rgba(50, 145, 255, 0.18);
+  --color-btn-primary-bg: #ededed;
+  --color-btn-primary-text: #0a0a0a;
+  --color-btn-primary-hover: #ffffff;
+}
+
+/* Base resets and defaults */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Typography from DESIGN.md */
+.font-display {
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+.mono-eyebrow {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Emoji/flag support - use system emoji fonts */
+.flag-icon {
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', 'Twitter Emoji', 'EmojiOne Color', 'Emoji', sans-serif;
+  font-size: 1.2em;
+}
+
+/* Card styles from DESIGN.md */
+.card {
+  background-color: var(--color-canvas-elevated);
+  border: 1px solid var(--color-hairline);
+  border-radius: 12px;
+  padding: 24px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.card-elevated {
+  background-color: var(--color-canvas-elevated);
+  border: 1px solid var(--color-hairline);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.dark .card-elevated {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* Pill buttons from DESIGN.md */
+.btn-primary {
+  background-color: var(--color-btn-primary-bg);
+  color: var(--color-btn-primary-text);
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 100px;
+  padding: 9px 20px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+  user-select: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-btn-primary-hover);
+}
+
+.btn-primary:active {
+  transform: scale(0.99);
+}
+
+.btn-secondary {
+  background-color: var(--color-canvas-elevated);
+  color: var(--color-ink);
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 100px;
+  padding: 9px 20px;
+  border: 1px solid var(--color-hairline);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-hairline-soft);
+  border-color: var(--color-mute);
+}
+
+.btn-secondary:active {
+  transform: scale(0.99);
+}
+
+.btn-ghost-sm {
+  background-color: var(--color-canvas-elevated);
+  color: var(--color-body);
+  font-family: 'Geist', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--color-hairline);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.btn-ghost-sm:hover {
+  background-color: var(--color-hairline-soft);
+  color: var(--color-ink);
+}
+
+/* Category tab pills */
+.tab-pill {
+  padding: 8px 16px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  color: var(--color-mute);
+  background-color: transparent;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.tab-pill:hover {
+  color: var(--color-ink);
+}
+
+.tab-pill.active {
+  background-color: var(--color-btn-primary-bg);
+  color: var(--color-btn-primary-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Form inputs */
+.text-input {
+  background-color: var(--color-canvas-elevated);
+  color: var(--color-ink);
+  border: 1px solid var(--color-hairline);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+}
+
+html.dark .text-input {
+  color-scheme: dark;
+}
+
+.text-input:focus {
+  border-color: var(--color-link);
+  box-shadow: 0 0 0 3px var(--color-link-soft);
+}
+
+/* Hero mesh gradient from DESIGN.md */
+.mesh-gradient-bg {
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(80, 227, 194, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(121, 40, 202, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 15% 40%, rgba(255, 0, 128, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(249, 203, 40, 0.1) 0%, transparent 60%);
+  transition: background-color 0.2s ease;
+}
+
+html.dark .mesh-gradient-bg {
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(80, 227, 194, 0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(121, 40, 202, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 15% 40%, rgba(255, 0, 128, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(249, 203, 40, 0.06) 0%, transparent 60%);
+}
+
+/* Calendar popover */
+.calendar-popover {
+  background-color: var(--color-canvas-elevated);
+  border: 1px solid var(--color-hairline);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+}
+
+html.dark .calendar-popover {
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(0, 0, 0, 0.3);
+}
+
+/* Dark mode toggle icons */
+.theme-icon-sun {
+  display: none;
+}
+.theme-icon-moon {
+  display: block;
+}
+
+html.dark .theme-icon-sun {
+  display: block;
+}
+html.dark .theme-icon-moon {
+  display: none;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-hairline);
+  border-radius: 100px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-mute);
+}
