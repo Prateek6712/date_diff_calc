@@ -1,6 +1,7 @@
 ---
 import DatePicker from '../components/DatePicker.astro';
 import Layout from '../layouts/Layout.astro';
+import CountrySelector from '../components/CountrySelector.astro';
 import { COUNTRIES } from '../data/holidays';
 ---
 
@@ -44,22 +45,7 @@ import { COUNTRIES } from '../data/holidays';
         <!-- Right Controls: Country Selector & Theme Toggle -->
         <div class="flex items-center gap-2">
           <!-- Country Selector Dropdown -->
-          <div class="relative flex items-center">
-            <label for="country-select" class="sr-only">Select Country</label>
-            <div class="flex items-center gap-1.5 bg-canvas-elevated hover:bg-hairline-soft border border-hairline rounded-md px-2.5 py-1 text-xs transition-colors shadow-2xs">
-              <span id="country-flag-icon" class="text-sm select-none flag-icon"><img src="https://flagcdn.com/w40/us.png" alt="US flag" class="w-5 h-3.5 rounded" /></span>
-              <select id="country-select" class="bg-transparent text-ink text-xs font-medium outline-none cursor-pointer pr-4 appearance-none">
-                {Object.values(COUNTRIES).map(c => (
-                  <option value={c.code} class="bg-canvas-elevated text-ink">
-                    {c.name} ({c.code})
-                  </option>
-                ))}
-              </select>
-              <svg class="w-3 h-3 text-mute pointer-events-none -ml-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
+          <CountrySelector />
 
           <!-- Theme Toggle Button -->
           <button
@@ -237,9 +223,16 @@ import { COUNTRIES } from '../data/holidays';
 	  const c = COUNTRIES[selectedCountryCode] || COUNTRIES.US;
 	  if (countrySelect) countrySelect.value = c.code;
 	  if (countryFlagIcon) {
-	    const img = countryFlagIcon.querySelector('img');
-	    if (img) img.src = c.flagUrl;
+	    if (countryFlagIcon instanceof HTMLImageElement) {
+	      countryFlagIcon.src = c.flagUrl;
+	      countryFlagIcon.alt = `${c.name} flag`;
+	    } else {
+	      const img = countryFlagIcon.querySelector('img');
+	      if (img) img.src = c.flagUrl;
+	    }
 	  }
+	  const countryLabel = document.getElementById('country-selected-label');
+	  if (countryLabel) countryLabel.textContent = `${c.name} (${c.code})`;
 	  // Update URL to reflect current country
 	  const url = new URL(window.location.href);
 	  url.searchParams.set('country', selectedCountryCode);
@@ -374,6 +367,25 @@ import { COUNTRIES } from '../data/holidays';
 	if (asWeeks) asWeeks.addEventListener('input', calculateAddSubtract);
 	if (asDays) asDays.addEventListener('input', calculateAddSubtract);
 	if (asBusinessOnly) asBusinessOnly.addEventListener('change', calculateAddSubtract);
+
+	// Initial calculation on load
+	calculateAddSubtract();
+
+	// Carry country in nav links
+	document.querySelectorAll(".tab-pill").forEach((pill) => {
+	  pill.addEventListener("click", () => {
+	    const a = pill as HTMLAnchorElement;
+	    if (a.href) {
+	      try {
+	        const dest = new URL(a.href, window.location.origin);
+	        if (selectedCountryCode && selectedCountryCode !== "US") {
+	          dest.searchParams.set("country", selectedCountryCode);
+	          a.href = dest.toString();
+	        }
+	      } catch (err) {}
+	    }
+	  });
+	});
 
 	// --- Theme Toggle Logic ---
 	const themeToggleBtn = document.getElementById('theme-toggle-btn');

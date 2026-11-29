@@ -2,6 +2,7 @@
 import DatePicker from "../components/DatePicker.astro";
 import HolidayList from "../components/HolidayList.astro";
 import Layout from "../layouts/Layout.astro";
+import CountrySelector from "../components/CountrySelector.astro";
 import { COUNTRIES } from "../data/holidays";
 ---
 
@@ -87,39 +88,7 @@ import { COUNTRIES } from "../data/holidays";
         <!-- Right Controls: Country Selector & Theme Toggle -->
         <div class="flex items-center gap-2">
           <!-- Country Selector Dropdown -->
-          <div class="relative flex items-center">
-            <label for="country-select" class="sr-only">
-              Select Country for Holidays
-            </label>
-            <div class="flex items-center gap-1.5 bg-canvas-elevated hover:bg-hairline-soft border border-hairline rounded-md px-2.5 py-1 text-xs transition-colors shadow-2xs">
-              <span id="country-flag-icon" class="text-sm select-none">
-                🇺🇸
-              </span>
-              <select
-                id="country-select"
-                class="bg-transparent text-ink text-xs font-medium outline-none cursor-pointer pr-4 appearance-none"
-              >
-                {Object.values(COUNTRIES).map((c) => (
-                  <option value={c.code} class="bg-canvas-elevated text-ink">
-                    {c.name} ({c.code})
-                  </option>
-                ))}
-              </select>
-              <svg
-                class="w-3 h-3 text-mute pointer-events-none -ml-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </div>
-          </div>
+          <CountrySelector />
 
           <!-- Theme Toggle Button -->
           <button
@@ -677,7 +646,7 @@ import { COUNTRIES } from "../data/holidays";
                 id="holidays-hub-title"
                 class="text-lg font-bold text-ink flex items-center gap-2"
               >
-                <span id="hub-flag">🇺🇸</span>
+                <img id="hub-flag" src="/flags/us.svg" alt="United States flag" class="w-6 h-4.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0 inline-block align-middle" />
                 <span id="hub-country-name">United States</span> National
                 Holidays
               </h2>
@@ -832,7 +801,19 @@ import { COUNTRIES } from "../data/holidays";
       const c = getSelectedCountry();
 
       if (countrySelect) countrySelect.value = c.code;
-      if (countryFlagIcon) countryFlagIcon.textContent = c.flag;
+      if (countryFlagIcon) {
+        if (countryFlagIcon instanceof HTMLImageElement) {
+          countryFlagIcon.src = c.flagUrl;
+          countryFlagIcon.alt = `${c.name} flag`;
+        } else {
+          const img = countryFlagIcon.querySelector('img');
+          if (img) img.src = c.flagUrl;
+          else countryFlagIcon.textContent = c.flag;
+        }
+      }
+      const countryLabel = document.getElementById('country-selected-label');
+      if (countryLabel) countryLabel.textContent = `${c.name} (${c.code})`;
+
       if (excludeHolidaysLabel)
         excludeHolidaysLabel.textContent = `Exclude ${c.adjective} holidays from working days`;
       if (navHolidaysTabLabel)
@@ -844,7 +825,16 @@ import { COUNTRIES } from "../data/holidays";
         holidayCountrySubtitle.textContent = `${c.name} national holidays falling within the selected date range`;
       if (resHolidaysCardTitle)
         resHolidaysCardTitle.textContent = `${c.code} Holidays`;
-      if (hubFlag) hubFlag.textContent = c.flag;
+      if (hubFlag) {
+        if (hubFlag instanceof HTMLImageElement) {
+          hubFlag.src = c.flagUrl;
+          hubFlag.alt = `${c.name} flag`;
+        } else {
+          const img = hubFlag.querySelector('img');
+          if (img) img.src = c.flagUrl;
+          else hubFlag.textContent = c.flag;
+        }
+      }
       if (hubCountryName) hubCountryName.textContent = c.name;
 
       // Re-render holidays and recalculate

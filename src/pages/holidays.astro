@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import CountrySelector from "../components/CountrySelector.astro";
 import { COUNTRIES, HOLIDAYS_BY_COUNTRY } from "../data/holidays";
 
 interface Props {
@@ -31,7 +32,7 @@ const { country = "US", year = new Date().getFullYear().toString() } =
         <!-- Navigation Tabs -->
         <nav class="hidden md:flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60">
           <a
-            href="/?tab=duration"
+            href="/"
             data-tab="duration"
             class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
           >
@@ -51,7 +52,7 @@ const { country = "US", year = new Date().getFullYear().toString() } =
             <span>Date Difference</span>
           </a>
           <a
-            href="/?tab=add-subtract"
+            href="/add-subtract"
             data-tab="add-subtract"
             class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
           >
@@ -95,39 +96,7 @@ const { country = "US", year = new Date().getFullYear().toString() } =
         <!-- Right Controls: Country Selector & Theme Toggle -->
         <div class="flex items-center gap-2">
           <!-- Country Selector Dropdown -->
-          <div class="relative flex items-center">
-            <label for="country-select" class="sr-only">
-              Select Country for Holidays
-            </label>
-            <div class="flex items-center gap-1.5 bg-canvas-elevated hover:bg-hairline-soft border border-hairline rounded-md px-2.5 py-1 text-xs transition-colors shadow-2xs">
-              <span id="country-flag-icon" class="text-sm select-none">
-                🇺🇸
-              </span>
-              <select
-                id="country-select"
-                class="bg-transparent text-ink text-xs font-medium outline-none cursor-pointer pr-4 appearance-none"
-              >
-                {Object.values(COUNTRIES).map((c) => (
-                  <option value={c.code} class="bg-canvas-elevated text-ink">
-                    {c.name} ({c.code})
-                  </option>
-                ))}
-              </select>
-              <svg
-                class="w-3 h-3 text-mute pointer-events-none -ml-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </div>
-          </div>
+          <CountrySelector />
 
           <!-- Theme Toggle Button -->
           <button
@@ -173,14 +142,14 @@ const { country = "US", year = new Date().getFullYear().toString() } =
       <div class="md:hidden border-t border-hairline/60 px-4 py-2 flex items-center justify-center">
         <nav class="flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline w-full justify-around">
           <a
-            href="/?tab=duration"
+            href="/"
             data-tab="duration"
             class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors flex-1 justify-center"
           >
             <span>Duration</span>
           </a>
           <a
-            href="/?tab=add-subtract"
+            href="/add-subtract"
             data-tab="add-subtract"
             class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors flex-1 justify-center"
           >
@@ -218,7 +187,7 @@ const { country = "US", year = new Date().getFullYear().toString() } =
               id="holidays-hub-title"
               class="text-lg font-bold text-ink flex items-center gap-2"
             >
-              <span id="hub-flag">🇺🇸</span>
+              <img id="hub-flag" src="/flags/us.svg" alt="United States flag" class="w-6 h-4.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0 inline-block align-middle" />
               <span id="hub-country-name">United States</span> National Holidays
             </h2>
             <p id="holidays-hub-subtitle" class="text-xs text-mute mt-0.5">
@@ -301,10 +270,18 @@ const { country = "US", year = new Date().getFullYear().toString() } =
     const hubFlag = document.getElementById("hub-flag");
     const hubCountryName = document.getElementById("hub-country-name");
 
-    let selectedCountryCode = localStorage.getItem("selected_country") || "US";
-    if (!COUNTRIES[selectedCountryCode]) {
-      selectedCountryCode = "US";
-    }
+    let selectedCountryCode = "US";
+    try {
+      const urlCountry = new URLSearchParams(window.location.search).get("country");
+      if (urlCountry && COUNTRIES[urlCountry]) {
+        selectedCountryCode = urlCountry;
+      } else {
+        const stored = localStorage.getItem("selected_country");
+        if (stored && COUNTRIES[stored]) {
+          selectedCountryCode = stored;
+        }
+      }
+    } catch (e) {}
 
     function getSelectedCountry() {
       return COUNTRIES[selectedCountryCode] || COUNTRIES.US;
@@ -318,7 +295,19 @@ const { country = "US", year = new Date().getFullYear().toString() } =
       const c = getSelectedCountry();
 
       if (countrySelect) countrySelect.value = c.code;
-      if (countryFlagIcon) countryFlagIcon.textContent = c.flag;
+      if (countryFlagIcon) {
+        if (countryFlagIcon instanceof HTMLImageElement) {
+          countryFlagIcon.src = c.flagUrl;
+          countryFlagIcon.alt = `${c.name} flag`;
+        } else {
+          const img = countryFlagIcon.querySelector('img');
+          if (img) img.src = c.flagUrl;
+          else countryFlagIcon.textContent = c.flag;
+        }
+      }
+      const countryLabel = document.getElementById('country-selected-label');
+      if (countryLabel) countryLabel.textContent = `${c.name} (${c.code})`;
+
       if (navHolidaysTabLabel)
         navHolidaysTabLabel.textContent = `${c.code} Holidays`;
       if (holidayCountryBadge) holidayCountryBadge.textContent = `${c.code}`;
@@ -326,7 +315,16 @@ const { country = "US", year = new Date().getFullYear().toString() } =
         holidayCountrySubtitle.textContent = `${c.name} national holidays falling within the selected date range`;
       if (resHolidaysCardTitle)
         resHolidaysCardTitle.textContent = `${c.code} Holidays`;
-      if (hubFlag) hubFlag.textContent = c.flag;
+      if (hubFlag) {
+        if (hubFlag instanceof HTMLImageElement) {
+          hubFlag.src = c.flagUrl;
+          hubFlag.alt = `${c.name} flag`;
+        } else {
+          const img = hubFlag.querySelector('img');
+          if (img) img.src = c.flagUrl;
+          else hubFlag.textContent = c.flag;
+        }
+      }
       if (hubCountryName) hubCountryName.textContent = c.name;
 
       // Re-render holidays
@@ -340,7 +338,12 @@ const { country = "US", year = new Date().getFullYear().toString() } =
     if (countrySelect) {
       countrySelect.addEventListener("change", () => {
         selectedCountryCode = countrySelect.value;
-        localStorage.setItem("selected_country", selectedCountryCode);
+        try {
+          localStorage.setItem("selected_country", selectedCountryCode);
+          const url = new URL(window.location.href);
+          url.searchParams.set("country", selectedCountryCode);
+          window.history.replaceState({}, "", url);
+        } catch (e) {}
         updateCountryUI();
       });
     }

@@ -1,0 +1,197 @@
+---
+import { COUNTRIES } from '../data/holidays';
+
+interface Props {
+  id?: string;
+  className?: string;
+}
+
+const { id = 'country-select', className = '' } = Astro.props;
+---
+
+<div class={`relative country-selector-wrapper ${className}`}>
+  <!-- Hidden native select for accessibility and script compatibility -->
+  <select id={id} class="sr-only" aria-label="Select Country for Holidays">
+    {Object.values(COUNTRIES).map(c => (
+      <option value={c.code}>
+        {c.name} ({c.code})
+      </option>
+    ))}
+  </select>
+
+  <!-- Custom Selector Trigger Button -->
+  <button
+    type="button"
+    id="country-selector-trigger"
+    class="flex items-center gap-1.5 bg-canvas-elevated hover:bg-hairline-soft border border-hairline rounded-md px-2.5 py-1 text-xs transition-colors shadow-2xs cursor-pointer select-none"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    title="Select country"
+  >
+    <img
+      id="country-flag-icon"
+      src="/flags/us.svg"
+      alt="United States flag"
+      class="w-4.5 h-3.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0"
+    />
+    <span id="country-selected-label" class="text-ink text-xs font-medium max-w-[130px] sm:max-w-none truncate">
+      United States (US)
+    </span>
+    <svg class="w-3 h-3 text-mute pointer-events-none shrink-0 transition-transform duration-150" id="country-selector-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button>
+
+  <!-- Floating Dropdown Menu -->
+  <div
+    id="country-dropdown-menu"
+    class="hidden absolute right-0 mt-1.5 w-60 max-h-80 overflow-y-auto bg-canvas-elevated border border-hairline rounded-lg shadow-xl py-1 z-50 transition-all text-xs"
+    role="listbox"
+    aria-label="Select Country"
+  >
+    {Object.values(COUNTRIES).map(c => (
+      <button
+        type="button"
+        role="option"
+        data-country-code={c.code}
+        data-country-name={c.name}
+        data-flag-url={c.flagUrl}
+        class="country-option-btn w-full flex items-center justify-between px-3 py-2 text-left hover:bg-hairline-soft transition-colors cursor-pointer text-ink font-medium"
+      >
+        <span class="flex items-center gap-2.5">
+          <img
+            src={c.flagUrl}
+            alt={`${c.name} flag`}
+            class="w-5 h-3.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0"
+            loading="lazy"
+          />
+          <span class="text-xs">{c.name}</span>
+          <span class="text-[10px] text-mute font-mono">({c.code})</span>
+        </span>
+        <svg class="country-check-icon w-3.5 h-3.5 text-link hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+        </svg>
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  function initCountryDropdown() {
+    const trigger = document.getElementById('country-selector-trigger');
+    const menu = document.getElementById('country-dropdown-menu');
+    const arrow = document.getElementById('country-selector-arrow');
+    const nativeSelect = document.getElementById('country-select') as HTMLSelectElement | null;
+    const flagImg = document.getElementById('country-flag-icon') as HTMLImageElement | null;
+    const labelSpan = document.getElementById('country-selected-label');
+    const optionBtns = document.querySelectorAll('.country-option-btn');
+
+    if (!trigger || !menu) return;
+
+    function syncActiveOption(code: string) {
+      optionBtns.forEach(btn => {
+        const itemCode = btn.getAttribute('data-country-code');
+        const check = btn.querySelector('.country-check-icon');
+        if (itemCode === code) {
+          btn.classList.add('bg-hairline-soft/60');
+          if (check) check.classList.remove('hidden');
+          const name = btn.getAttribute('data-country-name');
+          const flag = btn.getAttribute('data-flag-url');
+          if (labelSpan && name) labelSpan.textContent = `${name} (${code})`;
+          if (flagImg && flag) {
+            flagImg.src = flag;
+            flagImg.alt = `${name} flag`;
+          }
+        } else {
+          btn.classList.remove('bg-hairline-soft/60');
+          if (check) check.classList.add('hidden');
+        }
+      });
+    }
+
+    function openMenu() {
+      menu?.classList.remove('hidden');
+      trigger?.setAttribute('aria-expanded', 'true');
+      if (arrow) arrow.classList.add('rotate-180');
+    }
+
+    function closeMenu() {
+      menu?.classList.add('hidden');
+      trigger?.setAttribute('aria-expanded', 'false');
+      if (arrow) arrow.classList.remove('rotate-180');
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !menu.classList.contains('hidden');
+      if (isOpen) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!trigger.contains(e.target as Node) && !menu.contains(e.target as Node)) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+
+    // Determine initial country from URL first, then localStorage, then nativeSelect value or 'US'
+    const validCodes = Array.from(optionBtns).map(b => b.getAttribute('data-country-code'));
+    let initialCode = 'US';
+    try {
+      const urlCountry = new URLSearchParams(window.location.search).get('country');
+      if (urlCountry && validCodes.includes(urlCountry)) {
+        initialCode = urlCountry;
+      } else {
+        const stored = localStorage.getItem('selected_country');
+        if (stored && validCodes.includes(stored)) {
+          initialCode = stored;
+        }
+      }
+    } catch (e) {}
+
+    if (nativeSelect) {
+      nativeSelect.value = initialCode;
+      nativeSelect.addEventListener('change', () => {
+        syncActiveOption(nativeSelect.value);
+        try {
+          localStorage.setItem('selected_country', nativeSelect.value);
+        } catch (e) {}
+      });
+    }
+
+    // Initial sync with stored/url country
+    syncActiveOption(initialCode);
+
+    optionBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const code = btn.getAttribute('data-country-code');
+        if (code && nativeSelect) {
+          try {
+            localStorage.setItem('selected_country', code);
+            const url = new URL(window.location.href);
+            url.searchParams.set('country', code);
+            window.history.replaceState({}, '', url);
+          } catch (err) {}
+          nativeSelect.value = code;
+          nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          syncActiveOption(code);
+        }
+        closeMenu();
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCountryDropdown);
+  } else {
+    initCountryDropdown();
+  }
+</script>

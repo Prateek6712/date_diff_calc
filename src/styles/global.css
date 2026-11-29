@@ -92,10 +92,26 @@ html, body {
   text-transform: uppercase;
 }
 
-/* Emoji/flag support - use system emoji fonts */
+/* Flag image and emoji support */
 .flag-icon {
   font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', 'Twitter Emoji', 'EmojiOne Color', 'Emoji', sans-serif;
   font-size: 1.2em;
+}
+
+.flag-img {
+  width: 18px;
+  height: 13.5px;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+html.dark .flag-img {
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 /* Card styles from DESIGN.md */

@@ -13,17 +13,15 @@ export interface CountryInfo {
   adjective: string;
 }
 
-const FLAG_CDN = 'https://flagcdn.com/w40';
-
 export const COUNTRIES: Record<string, CountryInfo> = {
-  US: { code: 'US', name: 'United States', flag: '🇺🇸', flagUrl: `${FLAG_CDN}/us.png`, adjective: 'US Federal' },
-  FR: { code: 'FR', name: 'France', flag: '🇫🇷', flagUrl: `${FLAG_CDN}/fr.png`, adjective: 'French National' },
-  IT: { code: 'IT', name: 'Italy', flag: '🇮🇹', flagUrl: `${FLAG_CDN}/it.png`, adjective: 'Italian National' },
-  IN: { code: 'IN', name: 'India', flag: '🇮🇳', flagUrl: `${FLAG_CDN}/in.png`, adjective: 'Indian Gazetted' },
-  GB: { code: 'GB', name: 'United Kingdom', flag: '🇬🇧', flagUrl: `${FLAG_CDN}/gb.png`, adjective: 'UK Bank' },
-  DE: { code: 'DE', name: 'Germany', flag: '🇩🇪', flagUrl: `${FLAG_CDN}/de.png`, adjective: 'German Federal' },
-  CA: { code: 'CA', name: 'Canada', flag: '🇨🇦', flagUrl: `${FLAG_CDN}/ca.png`, adjective: 'Canadian Statutory' },
-  AU: { code: 'AU', name: 'Australia', flag: '🇦🇺', flagUrl: `${FLAG_CDN}/au.png`, adjective: 'Australian National' },
+  US: { code: 'US', name: 'United States', flag: '🇺🇸', flagUrl: '/flags/us.svg', adjective: 'US Federal' },
+  FR: { code: 'FR', name: 'France', flag: '🇫🇷', flagUrl: '/flags/fr.svg', adjective: 'French National' },
+  IT: { code: 'IT', name: 'Italy', flag: '🇮🇹', flagUrl: '/flags/it.svg', adjective: 'Italian National' },
+  IN: { code: 'IN', name: 'India', flag: '🇮🇳', flagUrl: '/flags/in.svg', adjective: 'Indian Gazetted' },
+  GB: { code: 'GB', name: 'United Kingdom', flag: '🇬🇧', flagUrl: '/flags/gb.svg', adjective: 'UK Bank' },
+  DE: { code: 'DE', name: 'Germany', flag: '🇩🇪', flagUrl: '/flags/de.svg', adjective: 'German Federal' },
+  CA: { code: 'CA', name: 'Canada', flag: '🇨🇦', flagUrl: '/flags/ca.svg', adjective: 'Canadian Statutory' },
+  AU: { code: 'AU', name: 'Australia', flag: '🇦🇺', flagUrl: '/flags/au.svg', adjective: 'Australian National' },
 };
 
 export const HOLIDAYS_BY_COUNTRY: Record<string, Holiday[]> = {
