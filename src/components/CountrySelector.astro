@@ -1,5 +1,5 @@
 ---
-import { COUNTRIES } from '../data/holidays';
+import { COUNTRIES } from '../data/countries';
 
 interface Props {
   id?: string;
@@ -146,8 +146,11 @@ const { id = 'country-select', className = '' } = Astro.props;
     let initialCode = 'US';
     try {
       const urlCountry = new URLSearchParams(window.location.search).get('country');
-      if (urlCountry && validCodes.includes(urlCountry)) {
-        initialCode = urlCountry;
+      const matched = Array.from(optionBtns).find(
+        b => b.getAttribute('data-country-code')?.toLowerCase() === urlCountry?.toLowerCase(),
+      );
+      if (matched) {
+        initialCode = matched.getAttribute('data-country-code') || 'US';
       } else {
         const stored = localStorage.getItem('selected_country');
         if (stored && validCodes.includes(stored)) {
@@ -177,11 +180,14 @@ const { id = 'country-select', className = '' } = Astro.props;
           try {
             localStorage.setItem('selected_country', code);
             const url = new URL(window.location.href);
-            url.searchParams.set('country', code);
+            url.searchParams.set('country', code.toLowerCase());
             window.history.replaceState({}, '', url);
           } catch (err) {}
           nativeSelect.value = code;
           nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          document.dispatchEvent(
+            new CustomEvent('country-change', { detail: { code } }),
+          );
           syncActiveOption(code);
         }
         closeMenu();

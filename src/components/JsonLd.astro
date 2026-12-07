@@ -30,7 +30,7 @@ const website = {
   url: siteUrl,
   name: 'Days Calculator',
   description:
-    'Free online days calculator for date differences, business days, working days, hours to days, and national holiday countdowns.',
+    'Free online days calculator for date differences, real days, business days, working days, hours to days, and national holiday countdowns.',
   publisher: { '@id': `${siteUrl}/#organization` },
   inLanguage: 'en',
 };
@@ -40,9 +40,12 @@ const webApplication = {
   '@id': `${siteUrl}/#app`,
   name: 'Days Calculator',
   alternateName: [
+    'Online Days Calculator',
     'Date Difference Calculator',
     'Business Days Calculator',
+    'How Many Days Calculator',
     'Days Between Dates Calculator',
+    'Holiday Countdown',
   ],
   url: siteUrl,
   description:
@@ -60,10 +63,12 @@ const webApplication = {
   },
   featureList: [
     'Date difference calculator with calendar picker',
+    'Real days and calendar days count between two dates',
     'Business/working days calculation (excludes weekends)',
     'International holiday countdowns (US, UK, France, India, Germany, Canada, Australia)',
     'Add/subtract days, weeks, months, years from any date',
-    'Hours, minutes and seconds conversion',
+    'Hours to days conversion with minutes and seconds',
+    'Days since a past date and days alive (age in days)',
     'Real-time holiday countdowns with local names',
     'Copy/shareable result summary',
   ],

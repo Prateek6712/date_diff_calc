@@ -1,407 +1,529 @@
 ---
-import DatePicker from '../components/DatePicker.astro';
-import Layout from '../layouts/Layout.astro';
-import CountrySelector from '../components/CountrySelector.astro';
-import Logo from '../components/Logo.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import { COUNTRIES } from '../data/holidays';
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const FAQS = [
+  {
+    question: "How does adding months handle the end of the month?",
+    answer:
+      "Months are added with end-of-month clamping. January 31 plus one month becomes February 28, or February 29 in a leap year, instead of spilling into March. Days are applied after the month shift, so January 31 plus one month plus one day gives March 1 in a non-leap year.",
+  },
+  {
+    question: "What happens when I add a year to February 29?",
+    answer:
+      "A leap day is clamped to February 28 in a non-leap year. February 29, 2028 plus one year is February 28, 2029.",
+  },
+  {
+    question: "Does business-day mode exclude public holidays?",
+    answer:
+      "Yes, when the exclude holidays option is on. It uses the observed dates for the country you select, so a Saturday holiday observed on the preceding Friday is removed from the working-day count on the Friday.",
+  },
+  {
+    question: "Are weeks counted as seven calendar days?",
+    answer:
+      "In calendar mode a week is seven days. In business-day mode a week is five business days, so adding one week moves the result forward five working days.",
+  },
+  {
+    question: "Is the calculation done on the device?",
+    answer:
+      "Yes. The date arithmetic runs entirely in your browser and nothing is uploaded.",
+  },
+];
+
+const QUICK_OFFSETS = [
+  { label: "+7 days", days: 7 },
+  { label: "+14 days", days: 14 },
+  { label: "+30 days", days: 30 },
+  { label: "+60 days", days: 60 },
+  { label: "+90 days", days: 90 },
+];
 ---
 
 <Layout
-  title="Add or Subtract Days Calculator – Find Any Date"
-  description="Add or subtract days, weeks, months and years from any date. Free date calculator for deadlines, due dates and project milestones, with optional business day counting."
+  title="Add or Subtract Days From a Date"
+  description="Add or subtract days, weeks, months and years from any date. Correct month-end clamping, leap-year handling, optional business-day mode and public-holiday exclusion."
   keywords={[
-    "add days calculator",
-    "subtract days from date",
+    "add days to a date",
+    "subtract days from a date",
     "date calculator",
-    "business days calculator",
-    "days calculator",
+    "business days",
+    "add months to date",
+    "add years to date",
   ]}
+  faqs={FAQS}
   breadcrumbs={[
     { name: "Home", url: "/" },
-    { name: "Add or Subtract Days", url: "/add-subtract" },
+    { name: "Add / Subtract", url: "/add-subtract" },
   ]}
 >
-  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
-    <!-- Top Navigation Bar -->
-    <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
-      <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
-        <!-- Logo & Title -->
-        <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
-          <Logo />
-          <span class="hidden sm:inline font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">Days Calculator</span>
-        </a>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="add-subtract" />
 
-      <!-- Navigation Tabs -->
-        <nav class="hidden md:flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60">
-          <a href="/" data-tab="duration" class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z" />
-            </svg>
-            <span>Date Difference</span>
-          </a>
-          <a href="/add-subtract" data-tab="add-subtract" class="tab-pill active text-xs px-3 py-1 rounded-md font-medium transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-            <span>Add / Subtract</span>
-          </a>
-          <a href="/holidays" data-tab="holidays" class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-            </svg>
-            <span>Holidays</span>
-          </a>
-        </nav>
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Add / Subtract" },
+        ]}
+      />
 
-        <!-- Right Controls: Country Selector & Theme Toggle -->
-        <div class="flex items-center gap-2">
-          <!-- Country Selector Dropdown -->
-          <CountrySelector />
+      <section class="mb-6">
+        <span class="mono-eyebrow text-mute block mb-2">Date arithmetic</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+          Add or Subtract Days From a Date
+        </h1>
+        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+          Shift any date by years, months, weeks and days. Month lengths and leap
+          years are handled correctly, and business-day mode skips weekends and
+          the public holidays of your selected country.
+        </p>
+      </section>
 
-          <!-- Theme Toggle Button -->
-          <button
-            id="theme-toggle-btn"
-            type="button"
-            class="w-8 h-8 rounded-full border border-hairline bg-canvas-elevated hover:bg-hairline-soft text-body hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Toggle dark mode"
-            title="Toggle dark/light mode"
-          >
-            <!-- Sun icon (visible in dark mode) -->
-            <svg class="theme-icon-sun w-4 h-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            <!-- Moon icon (visible in light mode) -->
-            <svg class="theme-icon-moon w-4 h-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
+      <div class="card-elevated mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          <div>
+            <label
+              for="start-date"
+              class="text-xs font-medium text-body uppercase tracking-wider font-mono block mb-2"
+            >
+              Starting Date
+            </label>
+            <input type="date" id="start-date" class="text-input font-sans" />
+          </div>
+
+          <div>
+            <span class="text-xs font-medium text-body uppercase tracking-wider font-mono block mb-2">
+              Operation
+            </span>
+            <div class="flex items-center gap-1 bg-hairline-soft p-1 rounded-md border border-hairline w-fit">
+              <button
+                type="button"
+                class="as-op-btn px-4 py-1.5 rounded text-xs font-semibold bg-ink text-canvas cursor-pointer"
+                data-op="add"
+                aria-pressed="true"
+              >
+                Add (+)
+              </button>
+              <button
+                type="button"
+                class="as-op-btn px-4 py-1.5 rounded text-xs font-semibold text-body hover:text-ink cursor-pointer"
+                data-op="subtract"
+                aria-pressed="false"
+              >
+                Subtract (−)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          <div>
+            <label for="as-years" class="text-xs text-mute block mb-1">Years</label>
+            <input type="number" id="as-years" class="text-input text-center" min="0" value="0" inputmode="numeric" />
+          </div>
+          <div>
+            <label for="as-months" class="text-xs text-mute block mb-1">Months</label>
+            <input type="number" id="as-months" class="text-input text-center" min="0" value="0" inputmode="numeric" />
+          </div>
+          <div>
+            <label for="as-weeks" class="text-xs text-mute block mb-1">Weeks</label>
+            <input type="number" id="as-weeks" class="text-input text-center" min="0" value="0" inputmode="numeric" />
+          </div>
+          <div>
+            <label for="as-days" class="text-input-label text-xs text-mute block mb-1">Days</label>
+            <input type="number" id="as-days" class="text-input text-center" min="0" value="0" inputmode="numeric" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <span class="text-xs text-mute font-mono uppercase mr-1">Quick offsets:</span>
+          {QUICK_OFFSETS.map((item) => (
+            <button
+              type="button"
+              class="quick-offset-btn btn-ghost-sm"
+              data-days={item.days}
+            >
+              {item.label}
+            </button>
+          ))}
+          <button type="button" class="quick-offset-btn btn-ghost-sm" data-target="end-of-month">
+            End of Month
+          </button>
+          <button type="button" class="quick-offset-btn btn-ghost-sm" data-target="end-of-year">
+            End of Year
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 py-3 border-y border-hairline mb-5">
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-body select-none">
+            <input
+              type="checkbox"
+              id="business-mode"
+              class="rounded border-hairline text-link focus:ring-link w-4 h-4 cursor-pointer"
+            />
+            <span>Business days only</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-sm text-body select-none">
+            <input
+              type="checkbox"
+              id="exclude-holidays"
+              class="rounded border-hairline text-link focus:ring-link w-4 h-4 cursor-pointer"
+              checked
+            />
+            <span id="exclude-holidays-label">Exclude US Federal holidays</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <button id="reset-btn" type="button" class="btn-secondary">Reset</button>
+          <button id="calculate-btn" type="button" class="btn-primary">
+            Calculate Date
           </button>
         </div>
       </div>
 
-      <!-- Mobile Navigation Bar -->
-      <div class="md:hidden border-t border-hairline/60 px-4 py-2 flex items-center justify-center">
-        <nav class="flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline w-full justify-around">
-          <a href="/" data-tab="duration" class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors flex-1 justify-center">
-            <span>Duration</span>
-          </a>
-          <a href="/add-subtract" data-tab="add-subtract" class="tab-pill active text-xs px-3 py-1 rounded-md font-medium transition-colors flex-1 justify-center">
-            <span>Add / Sub</span>
-          </a>
-          <a href="/holidays" data-tab="holidays" class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors flex-1 justify-center">
-            <span>Holidays</span>
-          </a>
-        </nav>
-      </div>
-    </header>
-
-    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
-      <!-- Hero Banner -->
-      <section class="mb-8 py-8 px-4 sm:py-10 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
-        <div class="relative z-10 max-w-2xl mx-auto">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-elevated/90 backdrop-blur border border-hairline shadow-2xs mb-4">
-            <span class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-link uppercase tracking-wider">
-              <span class="w-1.5 h-1.5 rounded-full bg-link animate-pulse"></span>
-              Date Offset
-            </span>
-            <span class="text-hairline select-none">•</span>
-            <span class="text-mute font-mono text-[11px] tracking-tight">Business Calendar</span>
-          </div>
-          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-2.5 font-display">
-            Add / Subtract Days
-          </h1>
-          <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
-            Shift any date forward or backward by years, months, weeks, or days. Perfect for calculating deadlines, project due dates, or milestone targets.
-          </p>
-        </div>
-      </section>
-
-      <!-- Add/Subtract Form Card -->
-      <div class="card-elevated mb-6">
-        <div class="max-w-2xl mx-auto space-y-5">
+      <section id="result" class="card" aria-live="polite">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-hairline">
           <div>
-            <label for="as-start-date" class="text-xs font-semibold text-body uppercase tracking-wider font-mono block mb-2">
-              Starting Date
-            </label>
-            <input type="date" id="as-start-date" class="text-input font-sans text-sm" />
+            <span class="mono-eyebrow text-mute block mb-1">Result date</span>
+            <p id="res-date" class="text-3xl sm:text-4xl font-extrabold text-ink tracking-tight font-display">
+              —
+            </p>
+            <p id="res-weekday" class="text-sm text-link font-medium mt-1"></p>
           </div>
-
-          <div class="flex items-center gap-3">
-            <label class="text-xs font-semibold text-body uppercase tracking-wider font-mono">Operation:</label>
-            <div class="flex items-center gap-1 bg-hairline-soft p-1 rounded-md border border-hairline">
-              <button type="button" class="as-op-btn px-3 py-1 rounded text-xs font-semibold bg-ink text-canvas cursor-pointer" data-op="add">
-                Add (+)
-              </button>
-              <button type="button" class="as-op-btn px-3 py-1 rounded text-xs font-semibold text-body hover:text-ink cursor-pointer" data-op="subtract">
-                Subtract (–)
-              </button>
+          <div class="flex items-center gap-2">
+            <div class="text-xs font-mono px-3 py-1.5 rounded-md bg-hairline-soft border border-hairline text-body">
+              <span id="res-input-summary">—</span>
             </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div>
-              <label for="as-years" class="text-xs text-mute block mb-1">Years</label>
-              <input type="number" id="as-years" class="text-input text-center" min="0" value="0" />
-            </div>
-            <div>
-              <label for="as-months" class="text-xs text-mute block mb-1">Months</label>
-              <input type="number" id="as-months" class="text-input text-center" min="0" value="0" />
-            </div>
-            <div>
-              <label for="as-weeks" class="text-xs text-mute block mb-1">Weeks</label>
-              <input type="number" id="as-weeks" class="text-input text-center" min="0" value="0" />
-            </div>
-            <div>
-              <label for="as-days" class="text-xs text-mute block mb-1">Days</label>
-              <input type="number" id="as-days" class="text-input text-center" min="0" value="30" />
-            </div>
-          </div>
-
-          <label class="flex items-center gap-2 cursor-pointer text-sm text-body select-none pt-2">
-            <input type="checkbox" id="as-business-only" class="rounded border-hairline text-link focus:ring-link w-4 h-4 cursor-pointer" />
-            <span>Count business days only <span class="text-mute text-xs">(skips Saturdays & Sundays)</span></span>
-          </label>
-
-          <div class="pt-4 border-t border-hairline flex justify-end">
-            <button id="as-calculate-btn" type="button" class="btn-primary">
-              Calculate Target Date
+            <button id="copy-btn" type="button" class="btn-ghost-sm text-xs">
+              <span id="copy-text">Copy result</span>
             </button>
           </div>
         </div>
-      </div>
 
-      <!-- Add/Subtract Result -->
-      <div id="as-result-card" class="card p-6">
-        <span class="mono-eyebrow text-mute block mb-1">Resulting Date</span>
-        <div id="as-result-date" class="text-2xl sm:text-3xl font-bold text-ink tracking-tight font-display mb-1.5">
-          Loading...
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          <div class="p-3.5 bg-canvas rounded-lg border border-hairline/70">
+            <span class="text-[11px] font-mono text-mute uppercase block mb-1">Relative</span>
+            <div id="res-relative" class="text-lg font-bold text-ink font-display">—</div>
+            <span class="text-[11px] text-mute">From today</span>
+          </div>
+          <div class="p-3.5 bg-canvas rounded-lg border border-hairline/70">
+            <span class="text-[11px] font-mono text-mute uppercase block mb-1">Day of Year</span>
+            <div id="res-doy" class="text-lg font-bold text-ink font-display">—</div>
+            <span id="res-doy-sub" class="text-[11px] text-mute"></span>
+          </div>
+          <div class="p-3.5 bg-canvas rounded-lg border border-hairline/70">
+            <span class="text-[11px] font-mono text-mute uppercase block mb-1">ISO Week</span>
+            <div id="res-week" class="text-lg font-bold text-ink font-display">—</div>
+            <span class="text-[11px] text-mute">Week number</span>
+          </div>
+          <div class="p-3.5 bg-canvas rounded-lg border border-hairline/70">
+            <span class="text-[11px] font-mono text-mute uppercase block mb-1">Days Left in Year</span>
+            <div id="res-remaining" class="text-lg font-bold text-ink font-display">—</div>
+            <span class="text-[11px] text-mute">After this date</span>
+          </div>
         </div>
-        <p id="as-result-dayname" class="text-sm text-link font-medium">
-          Weekday, Month Day, Year
-        </p>
-        <div class="mt-4 pt-4 border-t border-hairline flex flex-wrap gap-4 text-xs text-mute">
-          <div>Day of Year: <span id="as-result-doy" class="font-semibold text-ink font-mono">-</span></div>
-          <div>Week Number: <span id="as-result-weeknum" class="font-semibold text-ink font-mono">-</span></div>
-          <div>Remaining in Year: <span id="as-result-reminyear" class="font-semibold text-ink font-mono">-</span></div>
-        </div>
-      </div>
 
-      <!-- Back to Calculator Link -->
-      <div class="text-center">
-        <a href="/" class="btn-ghost-sm text-sm text-body hover:text-link transition-colors">
-          ← Back to Date Calculator
-        </a>
-      </div>
+        <div id="skipped-holidays-wrap" class="hidden pt-4 border-t border-hairline">
+          <span class="text-xs font-mono text-mute uppercase tracking-wider block mb-2">
+            Public holidays skipped
+          </span>
+          <div id="skipped-holidays" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="business-note" class="hidden mt-4 text-xs text-mute leading-relaxed"></div>
+      </section>
     </main>
 
-    <!-- Footer -->
     <SiteFooter />
   </div>
 </Layout>
 
 <script>
-import { COUNTRIES } from '../data/holidays';
-	// --- Country Selection Setup (must run first) ---
-	const countrySelect = document.getElementById('country-select') as HTMLSelectElement | null;
-	const countryFlagIcon = document.getElementById('country-flag-icon');
+  import {
+    dayOfYear,
+    daysInYear,
+    formatDateLong,
+    formatWeekday,
+    isISODate,
+    isoWeekNumber,
+    relativeDayLabel,
+    shiftCalendarDate,
+    todayISO,
+  } from "../lib/dateMath";
+  import { addBusinessDays, effectiveDate, getOccurrencesForYears } from "../lib/holidayEngine";
+  import { COUNTRIES, COUNTRY_BY_SLUG } from "../data/countries";
 
-	// Read country from URL first, then localStorage, then default
-	let selectedCountryCode = 'US';
-	const urlParams = new URLSearchParams(window.location.search);
-	const urlCountry = urlParams.get('country');
-	if (urlCountry && COUNTRIES[urlCountry]) {
-	  selectedCountryCode = urlCountry;
-	} else {
-	  const stored = localStorage.getItem('selected_country');
-	  if (stored && COUNTRIES[stored]) {
-	    selectedCountryCode = stored;
-	  }
-	}
+  type Operation = "add" | "subtract";
+  type CountryInfo = (typeof COUNTRIES)[keyof typeof COUNTRIES];
 
-	function getCountryFlag() {
-	  return '';
-	}
+  function resolveCountry(): CountryInfo {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("country");
+      if (slug && COUNTRY_BY_SLUG[slug]) return COUNTRY_BY_SLUG[slug];
+      const stored = localStorage.getItem("selected_country");
+      if (stored && COUNTRIES[stored as keyof typeof COUNTRIES]) {
+        return COUNTRIES[stored as keyof typeof COUNTRIES];
+      }
+    } catch {}
+    return COUNTRIES.US;
+  }
 
-	function updateCountryUI() {
-	  const c = COUNTRIES[selectedCountryCode] || COUNTRIES.US;
-	  if (countrySelect) countrySelect.value = c.code;
-	  if (countryFlagIcon) {
-	    if (countryFlagIcon instanceof HTMLImageElement) {
-	      countryFlagIcon.src = c.flagUrl;
-	      countryFlagIcon.alt = `${c.name} flag`;
-	    } else {
-	      const img = countryFlagIcon.querySelector('img');
-	      if (img) img.src = c.flagUrl;
-	    }
-	  }
-	  const countryLabel = document.getElementById('country-selected-label');
-	  if (countryLabel) countryLabel.textContent = `${c.name} (${c.code})`;
-	  // Update URL to reflect current country
-	  const url = new URL(window.location.href);
-	  url.searchParams.set('country', selectedCountryCode);
-	  window.history.replaceState({}, '', url);
-	}
+  document.addEventListener("DOMContentLoaded", () => {
+    const startInput = document.getElementById("start-date") as HTMLInputElement | null;
+    const yearsInput = document.getElementById("as-years") as HTMLInputElement | null;
+    const monthsInput = document.getElementById("as-months") as HTMLInputElement | null;
+    const weeksInput = document.getElementById("as-weeks") as HTMLInputElement | null;
+    const daysInput = document.getElementById("as-days") as HTMLInputElement | null;
+    const businessMode = document.getElementById("business-mode") as HTMLInputElement | null;
+    const excludeHolidays = document.getElementById("exclude-holidays") as HTMLInputElement | null;
+    const calculateBtn = document.getElementById("calculate-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const copyBtn = document.getElementById("copy-btn");
+    const copyText = document.getElementById("copy-text");
+    const opButtons = document.querySelectorAll(".as-op-btn");
+    const offsetButtons = document.querySelectorAll(".quick-offset-btn");
 
-	// Set up country selector event listener
-	if (countrySelect) {
-	  countrySelect.addEventListener('change', () => {
-	    selectedCountryCode = countrySelect.value;
-	    localStorage.setItem('selected_country', selectedCountryCode);
-	    updateCountryUI();
-	  });
-	}
+    let operation: Operation = "add";
+    let country = resolveCountry();
+    let forcedResult: string | null = null;
+    let forcedLabel = "";
 
-	// Initialize country UI immediately
-	updateCountryUI();
+    function numberValue(input: HTMLInputElement | null) {
+      const value = Number(input?.value ?? 0);
+      return Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
+    }
 
-	// --- Helper function ---
-	function formatDateISO(d: Date) {
-	  const y = d.getFullYear();
-	  const m = String(d.getMonth() + 1).padStart(2, '0');
-	  const day = String(d.getDate()).padStart(2, '0');
-	  return `${y}-${m}-${day}`;
-	}
+    function syncCountryLabel() {
+      const label = document.getElementById("exclude-holidays-label");
+      if (label) label.textContent = `Exclude ${country.adjective} holidays`;
+    }
 
-	// --- DOM Element References ---
-	const asStartDate = document.getElementById('as-start-date') as HTMLInputElement | null;
-	const asOpBtns = document.querySelectorAll('.as-op-btn');
-	const asYears = document.getElementById('as-years') as HTMLInputElement | null;
-	const asMonths = document.getElementById('as-months') as HTMLInputElement | null;
-	const asWeeks = document.getElementById('as-weeks') as HTMLInputElement | null;
-	const asDays = document.getElementById('as-days') as HTMLInputElement | null;
-	const asBusinessOnly = document.getElementById('as-business-only') as HTMLInputElement | null;
-	const asCalcBtn = document.getElementById('as-calculate-btn');
+    function setOperation(next: Operation) {
+      operation = next;
+      opButtons.forEach((btn) => {
+        const isActive = btn.getAttribute("data-op") === next;
+        btn.classList.toggle("bg-ink", isActive);
+        btn.classList.toggle("text-canvas", isActive);
+        btn.classList.toggle("text-body", !isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      });
+    }
 
-	const asResultDate = document.getElementById('as-result-date');
-	const asResultDayName = document.getElementById('as-result-dayname');
-	const asResultDoy = document.getElementById('as-result-doy');
-	const asResultWeeknum = document.getElementById('as-result-weeknum');
-	const asResultRem = document.getElementById('as-result-reminyear');
+    function holidayDatesFor(startYear: number, endYear: number) {
+      return getOccurrencesForYears(country.code, startYear - 1, endYear + 1).map(effectiveDate);
+    }
 
-	let asOperation = 'add';
+    function calculate() {
+      if (!startInput?.value || !isISODate(startInput.value)) return;
+      const start = startInput.value;
+      const sign = operation === "add" ? 1 : -1;
+      const years = numberValue(yearsInput) * sign;
+      const months = numberValue(monthsInput) * sign;
+      const weeks = numberValue(weeksInput);
+      const days = numberValue(daysInput);
 
-	if (asStartDate) {
-	  asStartDate.value = formatDateISO(new Date());
-	}
+      // Years and months are always calendar operations.
+      let cursor = forcedResult ?? shiftCalendarDate(start, { years, months });
 
-	asOpBtns.forEach(btn => {
-	  btn.addEventListener('click', () => {
-	    asOpBtns.forEach(b => {
-	      b.classList.remove('bg-ink', 'text-canvas');
-	      b.classList.add('text-body');
-	    });
-	    btn.classList.add('bg-ink', 'text-canvas');
-	    btn.classList.remove('text-body');
-	    asOperation = btn.getAttribute('data-op') || 'add';
-	    calculateAddSubtract();
-	  });
-	});
+      const skipped: string[] = [];
+      if (businessMode?.checked && !forcedResult) {
+        const businessDays = (weeks * 5 + days) * sign;
+        const startYear = Number(cursor.slice(0, 4));
+        const span = Math.ceil(Math.abs(businessDays) / 200) + 5;
+        const holidaySet = new Set(
+          holidayDatesFor(startYear - span, startYear + span),
+        );
+        const result = addBusinessDays(cursor, businessDays, {
+          weekend: [0, 6],
+          holidays: excludeHolidays?.checked ? [...holidaySet] : [],
+        });
+        cursor = result.date;
+        skipped.push(...result.skippedHolidays);
+      } else if (!forcedResult) {
+        cursor = shiftCalendarDate(cursor, { weeks: weeks * sign, days: days * sign });
+      }
 
-	function calculateAddSubtract() {
-	  if (!asStartDate || !asStartDate.value) return;
-	  const start = new Date(asStartDate.value + 'T00:00:00');
-	  if (isNaN(start.getTime())) return;
+      const doy = dayOfYear(cursor);
+      const yearLength = daysInYear(Number(cursor.slice(0, 4)));
+      const remaining = yearLength - doy;
+      const relative = relativeDayLabel(cursor);
 
-	  const y = parseInt(asYears?.value || '0', 10) || 0;
-	  const m = parseInt(asMonths?.value || '0', 10) || 0;
-	  const w = parseInt(asWeeks?.value || '0', 10) || 0;
-	  const d = parseInt(asDays?.value || '0', 10) || 0;
-	  const isBusiness = asBusinessOnly?.checked || false;
+      const resultDate = document.getElementById("res-date");
+      if (resultDate) resultDate.textContent = formatDateLong(cursor);
+      const weekday = document.getElementById("res-weekday");
+      if (weekday) weekday.textContent = formatWeekday(cursor);
+      const relativeEl = document.getElementById("res-relative");
+      if (relativeEl) relativeEl.textContent = relative;
+      const doyEl = document.getElementById("res-doy");
+      if (doyEl) doyEl.textContent = `${doy} / ${yearLength}`;
+      const doySub = document.getElementById("res-doy-sub");
+      if (doySub) doySub.textContent = `of ${yearLength} days`;
+      const weekEl = document.getElementById("res-week");
+      if (weekEl) weekEl.textContent = `W${String(isoWeekNumber(cursor)).padStart(2, "0")}`;
+      const remainingEl = document.getElementById("res-remaining");
+      if (remainingEl) remainingEl.textContent = String(remaining);
 
-	  let target = new Date(start);
-	  const sign = asOperation === 'add' ? 1 : -1;
+      const parts: string[] = [];
+      if (years) parts.push(`${Math.abs(years)} ${Math.abs(years) === 1 ? "year" : "years"}`);
+      if (months) parts.push(`${Math.abs(months)} ${Math.abs(months) === 1 ? "month" : "months"}`);
+      if (weeks) parts.push(`${weeks} ${weeks === 1 ? "week" : "weeks"}`);
+      if (days) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
+      const amountLabel = forcedResult ? forcedLabel : parts.length ? parts.join(", ") : "0 days";
+      const summary = document.getElementById("res-input-summary");
+      if (summary) {
+        summary.textContent = forcedResult
+          ? forcedLabel
+          : `${operation === "add" ? "+" : "−"}${amountLabel} · ${businessMode?.checked ? "business" : "calendar"}`;
+      }
 
-	  if (isBusiness) {
-	    // Add/subtract business days only
-	    let remainingDays = d + (w * 5); // count weeks as 5 business days
-	    while (remainingDays > 0) {
-	      target.setDate(target.getDate() + sign);
-	      const day = target.getDay();
-	      if (day !== 0 && day !== 6) {
-	        remainingDays--;
-	      }
-	    }
-	    if (y !== 0) target.setFullYear(target.getFullYear() + (sign * y));
-	    if (m !== 0) target.setMonth(target.getMonth() + (sign * m));
-	  } else {
-	    if (y !== 0) target.setFullYear(target.getFullYear() + (sign * y));
-	    if (m !== 0) target.setMonth(target.getMonth() + (sign * m));
-	    const totalDaysToAdd = d + (w * 7);
-	    if (totalDaysToAdd !== 0) target.setDate(target.getDate() + (sign * totalDaysToAdd));
-	  }
+      const skippedWrap = document.getElementById("skipped-holidays-wrap");
+      const skippedList = document.getElementById("skipped-holidays");
+      if (skippedWrap && skippedList) {
+        if (skipped.length > 0) {
+          skippedWrap.classList.remove("hidden");
+          skippedList.innerHTML = skipped
+            .map(
+              (date) =>
+                `<span class="text-[11px] font-mono px-2 py-1 rounded bg-hairline-soft border border-hairline text-body">${date}</span>`,
+            )
+            .join("");
+        } else {
+          skippedWrap.classList.add("hidden");
+          skippedList.innerHTML = "";
+        }
+      }
 
-	  // Display formatted results
-	  if (asResultDate) {
-	    asResultDate.textContent = target.toLocaleDateString('en-US', {
-	      month: 'long',
-	      day: 'numeric',
-	      year: 'numeric'
-	    });
-	  }
+      const businessNote = document.getElementById("business-note");
+      if (businessNote) {
+        if (businessMode?.checked) {
+          businessNote.classList.remove("hidden");
+          businessNote.textContent = `Business-day mode: ${weeks} week${weeks === 1 ? "" : "s"} counted as ${weeks * 5} business days, plus ${days} business day${days === 1 ? "" : "s"}. Weekends${excludeHolidays?.checked ? ` and ${country.name} public holidays` : ""} were skipped.`;
+        } else {
+          businessNote.classList.add("hidden");
+          businessNote.textContent = "";
+        }
+      }
 
-	  if (asResultDayName) {
-	    const weekday = target.toLocaleDateString('en-US', { weekday: 'long' });
-	    const diffFromToday = Math.round((target.getTime() - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
-	    const relStr = diffFromToday === 0 ? 'Today' : diffFromToday > 0 ? `in ${diffFromToday} days` : `${Math.abs(diffFromToday)} days ago`;
-	    asResultDayName.textContent = `${weekday} (${relStr})`;
-	  }
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("date", start);
+        url.searchParams.set("operation", operation);
+        if (numberValue(yearsInput)) url.searchParams.set("years", String(numberValue(yearsInput)));
+        else url.searchParams.delete("years");
+        if (numberValue(monthsInput)) url.searchParams.set("months", String(numberValue(monthsInput)));
+        else url.searchParams.delete("months");
+        if (numberValue(weeksInput)) url.searchParams.set("weeks", String(numberValue(weeksInput)));
+        else url.searchParams.delete("weeks");
+        if (numberValue(daysInput)) url.searchParams.set("days", String(numberValue(daysInput)));
+        else url.searchParams.delete("days");
+        if (businessMode?.checked) url.searchParams.set("business", "1");
+        else url.searchParams.delete("business");
+        url.searchParams.set("country", country.slug);
+        window.history.replaceState({}, "", url);
+      } catch {}
+    }
 
-	  // Day of year
-	  const startOfYear = new Date(target.getFullYear(), 0, 1);
-	  const dayOfYear = Math.floor((target.getTime() - startOfYear.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-	  if (asResultDoy) asResultDoy.textContent = `Day ${dayOfYear} of 365`;
+    function readUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const date = params.get("date");
+        if (startInput) startInput.value = date && isISODate(date) ? date : todayISO();
+        const op = params.get("operation");
+        setOperation(op === "subtract" ? "subtract" : "add");
+        if (yearsInput) yearsInput.value = params.get("years") ?? "0";
+        if (monthsInput) monthsInput.value = params.get("months") ?? "0";
+        if (weeksInput) weeksInput.value = params.get("weeks") ?? "0";
+        if (daysInput) daysInput.value = params.get("days") ?? "0";
+        if (businessMode) businessMode.checked = params.get("business") === "1";
+      } catch {
+        if (startInput) startInput.value = todayISO();
+      }
+    }
 
-	  // Week number
-	  const oneJan = new Date(target.getFullYear(), 0, 1);
-	  const numberOfDays = Math.floor((target.getTime() - oneJan.getTime()) / (24 * 60 * 60 * 1000));
-	  const weekNumber = Math.ceil((target.getDay() + 1 + numberOfDays) / 7);
-	  if (asResultWeeknum) asResultWeeknum.textContent = `Week ${weekNumber}`;
+    opButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setOperation(btn.getAttribute("data-op") === "subtract" ? "subtract" : "add");
+        calculate();
+      });
+    });
 
-	  // Days remaining in year
-	  const endOfYear = new Date(target.getFullYear(), 11, 31);
-	  const remDaysInYear = Math.round((endOfYear.getTime() - target.getTime()) / (1000 * 60 * 60 * 24));
-	  if (asResultRem) asResultRem.textContent = `${remDaysInYear} days`;
-	}
+    offsetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!startInput?.value) return;
+        const days = btn.getAttribute("data-days");
+        const target = btn.getAttribute("data-target");
+        if (days) {
+          forcedResult = null;
+          forcedLabel = "";
+          if (weeksInput) weeksInput.value = "0";
+          if (daysInput) daysInput.value = days;
+          if (yearsInput) yearsInput.value = "0";
+          if (monthsInput) monthsInput.value = "0";
+        } else if (target === "end-of-month") {
+          const date = new Date(`${startInput.value}T00:00:00`);
+          const last = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+          forcedResult = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, "0")}-${String(last.getDate()).padStart(2, "0")}`;
+          forcedLabel = "End of month";
+        } else if (target === "end-of-year") {
+          forcedResult = `${startInput.value.slice(0, 4)}-12-31`;
+          forcedLabel = "End of year";
+        }
+        setOperation("add");
+        calculate();
+      });
+    });
 
-	if (asCalcBtn) asCalcBtn.addEventListener('click', calculateAddSubtract);
-	if (asStartDate) asStartDate.addEventListener('change', calculateAddSubtract);
-	if (asYears) asYears.addEventListener('input', calculateAddSubtract);
-	if (asMonths) asMonths.addEventListener('input', calculateAddSubtract);
-	if (asWeeks) asWeeks.addEventListener('input', calculateAddSubtract);
-	if (asDays) asDays.addEventListener('input', calculateAddSubtract);
-	if (asBusinessOnly) asBusinessOnly.addEventListener('change', calculateAddSubtract);
+    calculateBtn?.addEventListener("click", calculate);
+    [startInput, yearsInput, monthsInput, weeksInput, daysInput].forEach((input) =>
+      input?.addEventListener("change", () => {
+        forcedResult = null;
+        forcedLabel = "";
+        calculate();
+      }),
+    );
+    businessMode?.addEventListener("change", calculate);
+    excludeHolidays?.addEventListener("change", calculate);
 
-	// Initial calculation on load
-	calculateAddSubtract();
+    resetBtn?.addEventListener("click", () => {
+      forcedResult = null;
+      forcedLabel = "";
+      if (startInput) startInput.value = todayISO();
+      if (yearsInput) yearsInput.value = "0";
+      if (monthsInput) monthsInput.value = "0";
+      if (weeksInput) weeksInput.value = "0";
+      if (daysInput) daysInput.value = "0";
+      if (businessMode) businessMode.checked = false;
+      setOperation("add");
+      calculate();
+    });
 
-	// Carry country in nav links
-	document.querySelectorAll(".tab-pill").forEach((pill) => {
-	  pill.addEventListener("click", () => {
-	    const a = pill as HTMLAnchorElement;
-	    if (a.href) {
-	      try {
-	        const dest = new URL(a.href, window.location.origin);
-	        if (selectedCountryCode && selectedCountryCode !== "US") {
-	          dest.searchParams.set("country", selectedCountryCode);
-	          a.href = dest.toString();
-	        }
-	      } catch (err) {}
-	    }
-	  });
-	});
+    copyBtn?.addEventListener("click", () => {
+      const date = document.getElementById("res-date")?.textContent ?? "";
+      navigator.clipboard
+        .writeText(`Result date: ${date} (${operation} from ${startInput?.value}) — onlinedayscalculator.com`)
+        .then(() => {
+          if (copyText) copyText.textContent = "Copied!";
+          setTimeout(() => {
+            if (copyText) copyText.textContent = "Copy result";
+          }, 1800);
+        })
+        .catch(() => {
+          if (copyText) copyText.textContent = "Copy failed";
+        });
+    });
 
-	// --- Theme Toggle Logic ---
-	const themeToggleBtn = document.getElementById('theme-toggle-btn');
-	if (themeToggleBtn) {
-	  themeToggleBtn.addEventListener('click', () => {
-	    const isDark = document.documentElement.classList.toggle('dark');
-	    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-	  });
-	}
+    document.addEventListener("country-change", () => {
+      country = resolveCountry();
+      syncCountryLabel();
+      calculate();
+    });
 
-	// Initialize with default theme from localStorage
-	var savedTheme = localStorage.getItem('theme');
-	if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-	  document.documentElement.classList.add('dark');
-	}
+    syncCountryLabel();
+    readUrl();
+    calculate();
+  });
 </script>

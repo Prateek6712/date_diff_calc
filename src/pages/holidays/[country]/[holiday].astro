@@ -1,0 +1,430 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import SiteHeader from "../../../components/SiteHeader.astro";
+import SiteFooter from "../../../components/SiteFooter.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import LiveCountdown from "../../../components/LiveCountdown.astro";
+import { COUNTRY_LIST } from "../../../data/countries";
+import { getRulesForCountry, findRuleById } from "../../../data/holidayRules";
+import { getHolidayContent } from "../../../data/holidayContent";
+import {
+  addDays,
+  diffCalendarDays,
+  formatDateLong,
+  formatDateShort,
+  formatWeekday,
+  todayISO,
+} from "../../../lib/dateMath";
+import {
+  getNextOccurrence,
+  getUpcomingOccurrences,
+} from "../../../lib/holidayEngine";
+
+export function getStaticPaths() {
+  return COUNTRY_LIST.flatMap((country) =>
+    getRulesForCountry(country.code).map((rule) => ({
+      params: { country: country.slug, holiday: rule.slug },
+      props: { countryCode: country.code, holidayId: rule.id },
+    })),
+  );
+}
+
+const { countryCode, holidayId } = Astro.props;
+const country = COUNTRY_LIST.find((item) => item.code === countryCode)!;
+const rule = findRuleById(country.code, holidayId)!;
+const content = getHolidayContent(rule);
+
+const today = todayISO();
+const next = getNextOccurrence(rule, today);
+const upcoming = getUpcomingOccurrences(rule, today, 5);
+const nextYearOccurrence = next
+  ? getUpcomingOccurrences(rule, addDays(next.date, 1), 1)[0]
+  : undefined;
+
+const daysAway = next ? diffCalendarDays(today, next.date) : null;
+const headlineYear = next?.year ?? Number(today.slice(0, 4));
+const pageTitle = next
+  ? `How Many Days Until ${rule.name} ${next.year}?`
+  : `How Many Days Until ${rule.name}?`;
+
+const related = getRulesForCountry(country.code)
+  .filter((item) => item.id !== rule.id)
+  .map((item) => ({ rule: item, next: getNextOccurrence(item, today) }))
+  .filter((item) => item.next)
+  .sort((a, b) => (a.next!.date < b.next!.date ? -1 : 1))
+  .slice(0, 6);
+
+const faqs = [
+  {
+    question: next
+      ? `When is ${rule.name} in ${next.year}?`
+      : `When is ${rule.name}?`,
+    answer: next
+      ? `${rule.name} falls on ${formatWeekday(next.date)}, ${formatDateLong(next.date)}.${
+          next.observedDate
+            ? ` Because that is a weekend, the observed public holiday is ${formatWeekday(
+                next.observedDate,
+              )}, ${formatDateLong(next.observedDate)}.`
+            : ""
+        }`
+      : `The next confirmed date for ${rule.name} has not been published yet. The page will list it as soon as the calendar is confirmed.`,
+  },
+  {
+    question: `How many days until ${rule.name}?`,
+    answer:
+      daysAway === null
+        ? "The countdown starts once the next date is confirmed."
+        : daysAway === 0
+          ? `${rule.name} is today.`
+          : daysAway === 1
+            ? `${rule.name} is tomorrow.`
+            : `${rule.name} is ${daysAway} calendar days away. The live countdown on this page also shows the hours, minutes and seconds remaining until local midnight at the start of the holiday.`,
+  },
+  {
+    question: `Is ${rule.name} a public holiday in ${country.name}?`,
+    answer: `Yes. ${rule.name} is listed as a ${rule.type.toLowerCase()} holiday in ${country.name}. Government offices, banks and many businesses may close or run reduced hours.`,
+  },
+  {
+    question: "Why is an observed date different from the actual date?",
+    answer:
+      country.observedRule === "us-federal"
+        ? "In the United States a Saturday holiday is observed on the preceding Friday and a Sunday holiday on the following Monday. The observed date is the weekday when federal offices are closed."
+        : country.observedRule === "next-weekday"
+          ? `In ${country.name} a weekend holiday is moved to the next available weekday, and a second holiday can move again so two holidays do not share a day.`
+          : `${country.name} does not move this holiday off a weekend for the national calendar shown here, so the observed date is the same as the actual date.`,
+  },
+  {
+    question: `How do I count working days around ${rule.name}?`,
+    answer: `Open the business days calculator with ${country.name} selected and the holiday exclusion turned on. It removes weekends and the observed public holiday dates, so you get the number of working days in any range.`,
+  },
+];
+
+const eventSchema = next
+  ? {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: `${rule.name} ${next.year}`,
+      startDate: next.date,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      description: content.summary,
+      location: {
+        "@type": "Place",
+        name: country.name,
+        address: {
+          "@type": "PostalAddress",
+          addressCountry: country.code,
+        },
+      },
+    }
+  : null;
+---
+
+<Layout
+  title={pageTitle}
+  description={`${content.summary} Live countdown, the next five years of dates and the observed weekday for ${country.name}.`}
+  keywords={[
+    `days until ${rule.name.toLowerCase()}`,
+    `${rule.name} ${headlineYear}`,
+    `${rule.name} countdown`,
+    `${rule.name} ${country.name}`,
+  ]}
+  faqs={faqs}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Holiday Countdowns", url: "/holidays" },
+    { name: country.name, url: `/holidays/${country.slug}` },
+    { name: rule.name, url: `/holidays/${country.slug}/${rule.slug}` },
+  ]}
+>
+  {
+    eventSchema && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(eventSchema)}
+      />
+    )
+  }
+
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="holidays" />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Holiday Countdowns", href: "/holidays" },
+          { name: country.name, href: `/holidays/${country.slug}` },
+          { name: rule.name },
+        ]}
+      />
+
+      <section class="mb-6">
+        <div class="flex items-center gap-2 mb-2">
+          <img
+            src={country.flagUrl}
+            alt={`${country.name} flag`}
+            class="w-6 h-4 object-cover rounded-[2px] border border-hairline"
+          />
+          <span class="mono-eyebrow text-mute">
+            {country.name} · {rule.type}
+          </span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+          {pageTitle}
+        </h1>
+        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+          {content.summary}
+        </p>
+      </section>
+
+      {
+        next ? (
+          <>
+            <section class="card-elevated mb-6">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-hairline">
+                <div>
+                  <span class="text-[10px] font-mono uppercase tracking-wider text-mute block mb-1">
+                    Next occurrence
+                  </span>
+                  <p class="text-2xl font-bold text-ink font-display">
+                    {formatWeekday(next.date)}, {formatDateLong(next.date)}
+                  </p>
+                  <p class="text-xs text-mute mt-1 font-mono">
+                    {next.observedDate
+                      ? `Observed ${formatWeekday(next.observedDate)}, ${formatDateShort(next.observedDate)}`
+                      : "No weekday substitution needed"}
+                  </p>
+                </div>
+                <div class="text-left md:text-right">
+                  <p class="text-4xl font-extrabold text-link font-display leading-none" data-live-days>
+                    {daysAway ?? 0}
+                  </p>
+                  <span class="text-[11px] text-mute uppercase font-mono tracking-wider">
+                    {daysAway === 1 ? "day to go" : "days to go"}
+                  </span>
+                </div>
+              </div>
+
+              <LiveCountdown
+                target={next.date}
+                label={`Countdown to ${rule.name}`}
+                initialDays={daysAway ?? 0}
+              />
+
+              {daysAway === 0 && nextYearOccurrence && (
+                <p class="mt-4 pt-4 border-t border-hairline text-xs text-body">
+                  {rule.name} is today. The next occurrence is{" "}
+                  {formatWeekday(nextYearOccurrence.date)},{" "}
+                  {formatDateLong(nextYearOccurrence.date)}.
+                </p>
+              )}
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+              <div class="lg:col-span-2 card">
+                <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-4">
+                  Next five years
+                </h2>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm">
+                    <thead>
+                      <tr class="text-left text-[10px] font-mono uppercase tracking-wider text-mute border-b border-hairline">
+                        <th class="py-2 pr-3 font-medium">Year</th>
+                        <th class="py-2 pr-3 font-medium">Date</th>
+                        <th class="py-2 pr-3 font-medium">Weekday</th>
+                        <th class="py-2 font-medium text-right">Observed</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-hairline/70">
+                      {upcoming.map((occurrence) => (
+                        <tr class="text-body">
+                          <td class="py-2.5 pr-3 font-mono text-xs text-mute">
+                            {occurrence.year}
+                          </td>
+                          <td class="py-2.5 pr-3 font-medium text-ink">
+                            {formatDateShort(occurrence.date)}
+                          </td>
+                          <td class="py-2.5 pr-3 text-xs">
+                            {formatWeekday(occurrence.date)}
+                          </td>
+                          <td class="py-2.5 text-right text-xs">
+                            {occurrence.observedDate ? (
+                              <span class="text-violet">
+                                {formatDateShort(occurrence.observedDate)}
+                              </span>
+                            ) : (
+                              <span class="text-faint">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {upcoming.length === 0 && (
+                  <p class="text-sm text-mute py-3">
+                    Future dates for this holiday have not been confirmed yet.
+                    Fixed-date holidays are generated automatically; lunar dates
+                    are added when official calendars are published.
+                  </p>
+                )}
+                <p class="text-[11px] text-mute mt-3 leading-relaxed">
+                  Dates are generated from the holiday's recurrence rule. The
+                  observed column shows the weekday used when the holiday falls on
+                  a weekend.
+                </p>
+              </div>
+
+              <div class="card">
+                <h2 class="text-sm font-semibold text-ink mb-3">Count it your way</h2>
+                <div class="space-y-2.5">
+                  <a
+                    href={`/business-days?country=${country.slug}&start=${today}&end=${next.date}&holidays=1`}
+                    class="block p-3 rounded-md border border-hairline hover:border-link/40 transition-colors group"
+                  >
+                    <span class="block text-xs font-medium text-ink group-hover:text-link transition-colors">
+                      Business days until {rule.name}
+                    </span>
+                    <span class="block text-[11px] text-mute mt-0.5">
+                      Excludes weekends and observed holidays
+                    </span>
+                  </a>
+                  <a
+                    href={`/add-subtract?country=${country.slug}&date=${today}&days=${Math.max(0, daysAway ?? 0)}`}
+                    class="block p-3 rounded-md border border-hairline hover:border-link/40 transition-colors group"
+                  >
+                    <span class="block text-xs font-medium text-ink group-hover:text-link transition-colors">
+                      Add the countdown to a date
+                    </span>
+                    <span class="block text-[11px] text-mute mt-0.5">
+                      Open the same offset in Add / Subtract
+                    </span>
+                  </a>
+                  <a
+                    href={`/holidays/${country.slug}`}
+                    class="block p-3 rounded-md border border-hairline hover:border-link/40 transition-colors group"
+                  >
+                    <span class="block text-xs font-medium text-ink group-hover:text-link transition-colors">
+                      All {country.name} holidays
+                    </span>
+                    <span class="block text-[11px] text-mute mt-0.5">
+                      Browse the full calendar by month
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <section class="card-elevated mb-6">
+            <h2 class="text-lg font-bold text-ink font-display mb-2">
+              Next date to be confirmed
+            </h2>
+            <p class="text-sm text-body leading-relaxed max-w-2xl">
+              {rule.name} follows a lunar or religious calendar, so its date is
+              confirmed closer to the event. Fixed-date and rule-based holidays
+              are generated automatically, but this page will not invent a date
+              that has not been published.
+            </p>
+          </section>
+        )
+      }
+
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="card">
+          <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-3">
+            About {rule.name}
+          </h2>
+          <p class="text-sm leading-relaxed text-body">{content.about}</p>
+          {content.history && (
+            <p class="text-sm leading-relaxed text-body mt-3">{content.history}</p>
+          )}
+        </div>
+
+        <div class="card">
+          <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-3">
+            How the date is set
+          </h2>
+          <p class="text-sm leading-relaxed text-body">
+            {
+              rule.rule.kind === "fixed" &&
+                `${rule.name} is a fixed-date holiday. It falls on the same day every year, which is why the weekday changes from one year to the next.`
+            }
+            {
+              rule.rule.kind === "nth-weekday" &&
+                `${rule.name} is defined as a weekday rule rather than a fixed date. The date is calculated from the month and the position of the weekday, so it stays on the same weekday each year.`
+            }
+            {
+              rule.rule.kind === "before-date" &&
+                `${rule.name} is defined relative to a fixed anchor date. The calculator finds the required weekday on or before that anchor, which is why the date moves within a short window each year.`
+            }
+            {
+              rule.rule.kind === "easter" &&
+                `${rule.name} is tied to Easter Sunday. The date is calculated from the Western Easter rule, so it moves between late March and late April.`
+            }
+            {
+              rule.rule.kind === "explicit" &&
+                `${rule.name} follows a lunar or religious calendar. Dates are published in official holiday tables and can depend on local moon sighting, so they are stored explicitly rather than generated.`
+            }
+          </p>
+          {content.planning && (
+            <p class="text-sm leading-relaxed text-body mt-3">{content.planning}</p>
+          )}
+        </div>
+      </section>
+
+      {
+        related.length > 0 && (
+          <section class="mb-8">
+            <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-4">
+              Related countdowns in {country.name}
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {related.map(({ rule: item, next: itemNext }) => (
+                <a
+                  href={`/holidays/${country.slug}/${item.slug}`}
+                  class="card group hover:border-link/40 transition-colors"
+                >
+                  <p class="text-sm font-medium text-ink group-hover:text-link transition-colors truncate">
+                    {item.name}
+                  </p>
+                  <p class="text-[11px] text-mute font-mono mt-1">
+                    {formatDateShort(itemNext!.date)}
+                  </p>
+                  <p class="text-xs text-link mt-1.5">
+                    {diffCalendarDays(today, itemNext!.date)} days away
+                  </p>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <section class="card" aria-labelledby="holiday-faq">
+        <span class="mono-eyebrow text-mute block mb-2">FAQ</span>
+        <h2
+          id="holiday-faq"
+          class="text-xl font-bold text-ink font-display tracking-tight mb-4"
+        >
+          {rule.name} questions
+        </h2>
+        <dl class="divide-y divide-hairline">
+          {faqs.map((faq) => (
+            <div class="py-4 first:pt-0 last:pb-0">
+              <dt>
+                <h3 class="font-semibold text-ink text-sm mb-1.5">
+                  {faq.question}
+                </h3>
+              </dt>
+              <dd class="text-sm leading-relaxed text-body">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

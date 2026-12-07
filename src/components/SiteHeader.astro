@@ -4,7 +4,7 @@ import Logo from "./Logo.astro";
 
 interface Props {
   /** Calculator tab to highlight, if any. */
-  active?: "duration" | "add-subtract" | "holidays";
+  active?: "duration" | "add-subtract" | "business-days" | "holidays";
 }
 
 const { active } = Astro.props;
@@ -14,7 +14,7 @@ const TABS = [
     tab: "duration" as const,
     href: "/",
     label: "Date Difference",
-    shortLabel: "Duration",
+    shortLabel: "Dates",
     icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
   },
   {
@@ -23,6 +23,13 @@ const TABS = [
     label: "Add / Subtract",
     shortLabel: "Add / Sub",
     icon: "M12 6v6m0 0v6m0-6h6m-6 0H6",
+  },
+  {
+    tab: "business-days" as const,
+    href: "/business-days",
+    label: "Business Days",
+    shortLabel: "Business",
+    icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
   },
   {
     tab: "holidays" as const,
@@ -39,7 +46,7 @@ const TABS = [
     <!-- Logo & Title -->
     <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
       <Logo />
-      <span class="hidden sm:inline font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
+      <span class="hidden lg:inline font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
         Days Calculator
       </span>
     </a>

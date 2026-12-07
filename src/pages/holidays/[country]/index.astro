@@ -1,0 +1,248 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import SiteHeader from "../../../components/SiteHeader.astro";
+import SiteFooter from "../../../components/SiteFooter.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { COUNTRY_LIST } from "../../../data/countries";
+import {
+  formatDateShort,
+  formatMonthName,
+  formatWeekdayShort,
+  relativeDayLabel,
+  todayISO,
+} from "../../../lib/dateMath";
+import { getCountryHolidayOverview, getOccurrencesForCountry } from "../../../lib/holidayEngine";
+import type { HolidayOccurrence } from "../../../lib/holidayTypes";
+
+export function getStaticPaths() {
+  return COUNTRY_LIST.map((country) => ({
+    params: { country: country.slug },
+    props: { countryCode: country.code },
+  }));
+}
+
+const { countryCode } = Astro.props;
+const country = COUNTRY_LIST.find((item) => item.code === countryCode)!;
+const today = todayISO();
+const currentYear = Number(today.slice(0, 4));
+const years = [currentYear, currentYear + 1, currentYear + 2];
+
+const yearGroups = years.map((year) => {
+  const occurrences = getOccurrencesForCountry(country.code, year);
+  const months = new Map<number, HolidayOccurrence[]>();
+  for (const occurrence of occurrences) {
+    const month = Number(occurrence.date.slice(5, 7));
+    const list = months.get(month) ?? [];
+    list.push(occurrence);
+    months.set(month, list);
+  }
+  return { year, months: [...months.entries()] };
+});
+
+const nextOccurrence = getCountryHolidayOverview(country.code, today)
+  .map((item) => item.next)
+  .filter((item): item is NonNullable<typeof item> => Boolean(item))
+  .sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+
+const FAQS = [
+  {
+    question: `What are the public holidays in ${country.name}?`,
+    answer: `${country.name} has ${getOccurrencesForCountry(country.code, currentYear).length} public holidays in ${currentYear}. The full calendar is listed by month on this page, with observed dates shown wherever a holiday falls on a weekend.`,
+  },
+  {
+    question: `Are weekend holidays moved in ${country.name}?`,
+    answer:
+      country.observedRule === "us-federal"
+        ? "Yes. A Saturday holiday is observed on the preceding Friday and a Sunday holiday on the following Monday."
+        : country.observedRule === "next-weekday"
+          ? "Yes. A weekend holiday is observed on the next available weekday, and a second holiday can move again to avoid a collision."
+          : `No. ${country.name} does not move public holidays off a weekend for the national calendar shown here.`,
+  },
+  {
+    question: "How many days until the next holiday?",
+    answer: nextOccurrence
+      ? `The next holiday is ${nextOccurrence.definition.name} on ${formatDateShort(nextOccurrence.date)}, which is ${relativeDayLabel(nextOccurrence.date, today).toLowerCase()}. Open its page for a live countdown.`
+      : "The next holiday date has not been published yet.",
+  },
+];
+---
+
+<Layout
+  title={`${country.name} Public Holidays ${currentYear}`}
+  description={`Public holiday calendar for ${country.name}. See every holiday, the weekday, the observed date and a live countdown for ${currentYear} and beyond.`}
+  keywords={[
+    `${country.name} holidays`,
+    `${country.name} public holidays`,
+    `${country.name} holiday calendar`,
+    `next holiday ${country.name}`,
+  ]}
+  faqs={FAQS}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Holiday Countdowns", url: "/holidays" },
+    { name: country.name, url: `/holidays/${country.slug}` },
+  ]}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="holidays" />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Holiday Countdowns", href: "/holidays" },
+          { name: country.name },
+        ]}
+      />
+
+      <section class="mb-6">
+        <div class="flex items-center gap-2.5 mb-2">
+          <img
+            src={country.flagUrl}
+            alt={`${country.name} flag`}
+            class="w-8 h-5.5 object-cover rounded-[3px] border border-hairline"
+          />
+          <span class="mono-eyebrow text-mute">{country.name}</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+          {country.name} Public Holidays
+        </h1>
+        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+          Every public holiday in {country.name}, grouped by month. Open any
+          holiday for a live countdown and the next five years of dates.
+          {country.observedRule !== "none" &&
+            " Observed dates are shown where a holiday falls on a weekend."}
+        </p>
+      </section>
+
+      {nextOccurrence && (
+        <a
+          href={`/holidays/${country.slug}/${nextOccurrence.definition.slug}`}
+          class="card-elevated mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-link/40 transition-colors"
+        >
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-mute block mb-1">
+              Next holiday
+            </span>
+            <p class="text-xl font-bold text-ink font-display group-hover:text-link transition-colors">
+              {nextOccurrence.definition.name}
+            </p>
+            <p class="text-xs text-mute mt-1 font-mono">
+              {formatWeekdayShort(nextOccurrence.date)}, {formatDateShort(nextOccurrence.date)}
+              {nextOccurrence.observedDate && ` · observed ${formatDateShort(nextOccurrence.observedDate)}`}
+            </p>
+          </div>
+          <div class="text-left sm:text-right shrink-0">
+            <p class="text-2xl font-bold text-link font-display" data-relative-date={nextOccurrence.date}>
+              {relativeDayLabel(nextOccurrence.date, today)}
+            </p>
+            <span class="text-[11px] text-mute">Live countdown →</span>
+          </div>
+        </a>
+      )}
+
+      <div class="space-y-8">
+        {
+          yearGroups.map(({ year, months }) => (
+            <section>
+              <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-3">
+                {year} holidays
+              </h2>
+              {months.length === 0 ? (
+                <p class="card text-sm text-mute">
+                  No published holiday dates for {year} yet.
+                </p>
+              ) : (
+                <div class="space-y-4">
+                  {months.map(([month, occurrences]) => (
+                    <div class="card">
+                      <h3 class="text-xs font-mono uppercase tracking-wider text-mute mb-3 pb-2 border-b border-hairline">
+                        {formatMonthName(month)} {year}
+                      </h3>
+                      <ul class="divide-y divide-hairline/70">
+                        {occurrences.map((occurrence) => (
+                          <li>
+                            <a
+                              href={`/holidays/${country.slug}/${occurrence.definition.slug}`}
+                              class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 py-2.5 group"
+                            >
+                              <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-link shrink-0" />
+                                <span class="text-sm font-medium text-ink group-hover:text-link transition-colors truncate">
+                                  {occurrence.definition.name}
+                                </span>
+                                {occurrence.definition.localName && (
+                                  <span class="text-xs text-mute italic truncate">
+                                    ({occurrence.definition.localName})
+                                  </span>
+                                )}
+                              </div>
+                              <div class="flex items-center gap-3 text-xs text-mute font-mono shrink-0 pl-4 sm:pl-0">
+                                {occurrence.observedDate && (
+                                  <span class="text-violet">
+                                    obs. {formatDateShort(occurrence.observedDate)}
+                                  </span>
+                                )}
+                                <span class="text-body">
+                                  {formatWeekdayShort(occurrence.date)}, {formatDateShort(occurrence.date)}
+                                </span>
+                                <span
+                                  class="text-link min-w-[72px] text-right"
+                                  data-relative-date={occurrence.date}
+                                >
+                                  {relativeDayLabel(occurrence.date, today)}
+                                </span>
+                              </div>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          ))
+        }
+      </div>
+
+      <section class="card mt-10">
+        <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-3">
+          Counting working days around {country.name} holidays
+        </h2>
+        <p class="text-sm leading-relaxed text-body max-w-3xl">
+          Need to know how many working days a project has around these dates? The
+          <a href={`/business-days?country=${country.slug}`} class="text-link hover:text-link-deep underline underline-offset-2">
+            business days calculator
+          </a>
+          excludes weekends and the {country.adjective.toLowerCase()} public
+          holidays shown on this page, including the observed weekday. You can
+          also
+          <a href={`/add-subtract?country=${country.slug}`} class="text-link hover:text-link-deep underline underline-offset-2">
+            add or subtract days
+          </a>
+          from any holiday date.
+        </p>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>
+
+<script>
+  import { diffCalendarDays, todayISO } from "../../../lib/dateMath";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const today = todayISO();
+    document.querySelectorAll<HTMLElement>("[data-relative-date]").forEach((el) => {
+      const date = el.getAttribute("data-relative-date");
+      if (!date) return;
+      const diff = diffCalendarDays(today, date);
+      if (diff === 0) el.textContent = "Today";
+      else if (diff === 1) el.textContent = "Tomorrow";
+      else if (diff > 1) el.textContent = `In ${diff} days`;
+      else el.textContent = `${Math.abs(diff)} days ago`;
+    });
+  });
+</script>

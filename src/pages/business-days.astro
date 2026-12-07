@@ -1,0 +1,402 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const FAQS = [
+  {
+    question: "How are business days counted?",
+    answer:
+      "Every calendar day in the range is checked. Saturdays and Sundays are removed, and public holidays for the selected country are removed using their observed dates. The remaining days are business days.",
+  },
+  {
+    question: "Does the end date count?",
+    answer:
+      "By default both the start and end dates count. Uncheck include end date to count the interval between the dates instead, which is the usual choice for hotel nights and project durations.",
+  },
+  {
+    question: "How are weekend holidays handled?",
+    answer:
+      "Observed dates are used. In the United States a Saturday holiday is observed on the preceding Friday and a Sunday holiday on the following Monday. The UK, Canada and Australia move weekend holidays to the next available weekday.",
+  },
+  {
+    question: "Can I count working days for a different weekend?",
+    answer:
+      "Yes. Untick the weekend days that are working days in your country or company, and tick any additional non-working days such as Friday and Saturday.",
+  },
+];
+
+const WEEKDAYS = [
+  { value: 0, label: "Sun" },
+  { value: 1, label: "Mon" },
+  { value: 2, label: "Tue" },
+  { value: 3, label: "Wed" },
+  { value: 4, label: "Thu" },
+  { value: 5, label: "Fri" },
+  { value: 6, label: "Sat" },
+];
+---
+
+<Layout
+  title="Business Days Calculator"
+  description="Count business days, working days and weekends between two dates. Exclude public holidays using observed dates for the US, UK, Canada, Australia, France, Germany, Italy and India."
+  keywords={[
+    "business days calculator",
+    "working days calculator",
+    "business day counter",
+    "workdays between dates",
+    "public holidays",
+  ]}
+  faqs={FAQS}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Business Days", url: "/business-days" },
+  ]}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="business-days" />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Business Days" },
+        ]}
+      />
+
+      <section class="mb-6">
+        <span class="mono-eyebrow text-mute block mb-2">Working days</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+          Business Days Calculator
+        </h1>
+        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+          Count the working days between two dates. Weekends and public holidays
+          are removed, and holiday dates use the observed weekday for the country
+          you select.
+        </p>
+      </section>
+
+      <div class="card-elevated mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          <div>
+            <label for="start-date" class="text-xs font-medium text-body uppercase tracking-wider font-mono block mb-2">
+              Start Date
+            </label>
+            <input type="date" id="start-date" class="text-input font-sans" />
+          </div>
+          <div>
+            <label for="end-date" class="text-xs font-medium text-body uppercase tracking-wider font-mono block mb-2">
+              End Date
+            </label>
+            <input type="date" id="end-date" class="text-input font-sans" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <span class="text-xs text-mute font-mono uppercase mr-1">Quick range:</span>
+          <button type="button" class="quick-range-btn btn-ghost-sm" data-range="this-month">
+            This month
+          </button>
+          <button type="button" class="quick-range-btn btn-ghost-sm" data-range="next-30">
+            Next 30 days
+          </button>
+          <button type="button" class="quick-range-btn btn-ghost-sm" data-range="this-year">
+            This year
+          </button>
+          <button type="button" id="swap-btn" class="btn-ghost-sm">Swap dates</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 py-4 border-y border-hairline mb-5">
+          <div>
+            <span class="text-xs font-medium text-body uppercase tracking-wider font-mono block mb-2">
+              Weekend days
+            </span>
+            <div class="flex flex-wrap gap-1.5">
+              {WEEKDAYS.map((day) => (
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-hairline bg-canvas text-xs cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    class="weekend-checkbox rounded border-hairline text-link focus:ring-link w-3.5 h-3.5 cursor-pointer"
+                    value={day.value}
+                    checked={day.value === 0 || day.value === 6}
+                  />
+                  <span>{day.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <label class="flex items-center gap-2 cursor-pointer text-sm text-body select-none">
+              <input type="checkbox" id="include-end" class="rounded border-hairline text-link focus:ring-link w-4 h-4 cursor-pointer" checked />
+              <span>Include end date in the count</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-sm text-body select-none">
+              <input type="checkbox" id="exclude-holidays" class="rounded border-hairline text-link focus:ring-link w-4 h-4 cursor-pointer" checked />
+              <span id="exclude-holidays-label">Exclude US Federal public holidays</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <button id="reset-btn" type="button" class="btn-secondary">Reset</button>
+          <button id="calculate-btn" type="button" class="btn-primary">Count Business Days</button>
+        </div>
+      </div>
+
+      <section id="results" class="space-y-5" aria-live="polite">
+        <div class="card">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-hairline">
+            <div>
+              <span class="mono-eyebrow text-mute block mb-1">Business days</span>
+              <div class="flex items-baseline gap-2.5">
+                <span id="res-business-days" class="text-4xl sm:text-5xl font-extrabold text-ink tracking-tight font-display">0</span>
+                <span class="text-xl sm:text-2xl font-medium text-body">working days</span>
+              </div>
+              <p id="res-range" class="text-sm text-mute mt-1.5 font-medium">—</p>
+            </div>
+            <div id="res-hours-badge" class="text-xs font-mono px-3 py-1.5 rounded-md bg-hairline-soft border border-hairline text-body">
+              —
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 bg-canvas rounded-lg border border-hairline/70">
+              <span class="text-[11px] font-mono text-mute uppercase block mb-1">Calendar Days</span>
+              <div id="res-calendar-days" class="text-2xl font-bold text-ink font-display">0</div>
+              <span class="text-[11px] text-mute">Total in range</span>
+            </div>
+            <div class="p-3.5 bg-canvas rounded-lg border border-hairline/70">
+              <span class="text-[11px] font-mono text-mute uppercase block mb-1">Weekend Days</span>
+              <div id="res-weekend-days" class="text-2xl font-bold text-ink font-display">0</div>
+              <span class="text-[11px] text-mute">Excluded</span>
+            </div>
+            <div class="p-3.5 bg-canvas rounded-lg border border-hairline/70">
+              <span class="text-[11px] font-mono text-mute uppercase block mb-1">Public Holidays</span>
+              <div id="res-holiday-days" class="text-2xl font-bold text-violet font-display">0</div>
+              <span class="text-[11px] text-mute">Excluded</span>
+            </div>
+            <div class="p-3.5 bg-canvas rounded-lg border border-hairline/70">
+              <span class="text-[11px] font-mono text-mute uppercase block mb-1">Business Days</span>
+              <div id="res-business-days-mini" class="text-2xl font-bold text-link font-display">0</div>
+              <span class="text-[11px] text-mute">After exclusions</span>
+            </div>
+          </div>
+
+          <div id="holiday-list-wrap" class="hidden pt-5 mt-5 border-t border-hairline">
+            <span class="text-xs font-mono text-mute uppercase tracking-wider block mb-2.5">
+              Public holidays excluded
+            </span>
+            <div id="holiday-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="empty-warning" class="hidden card text-sm text-body">
+          The end date is before the start date. The calculator swapped them so the
+          result still counts a valid range.
+        </div>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>
+
+<script>
+  import {
+    addDays,
+    compareISODate,
+    formatDateShort,
+    isISODate,
+    todayISO,
+  } from "../lib/dateMath";
+  import { countBusinessDays, effectiveDate, getOccurrencesForYears } from "../lib/holidayEngine";
+  import { COUNTRIES, COUNTRY_BY_SLUG } from "../data/countries";
+
+  type CountryInfo = (typeof COUNTRIES)[keyof typeof COUNTRIES];
+
+  function resolveCountry(): CountryInfo {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("country");
+      if (slug && COUNTRY_BY_SLUG[slug]) return COUNTRY_BY_SLUG[slug];
+      const stored = localStorage.getItem("selected_country");
+      if (stored && COUNTRIES[stored as keyof typeof COUNTRIES]) {
+        return COUNTRIES[stored as keyof typeof COUNTRIES];
+      }
+    } catch {}
+    return COUNTRIES.US;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const startInput = document.getElementById("start-date") as HTMLInputElement | null;
+    const endInput = document.getElementById("end-date") as HTMLInputElement | null;
+    const includeEnd = document.getElementById("include-end") as HTMLInputElement | null;
+    const excludeHolidays = document.getElementById("exclude-holidays") as HTMLInputElement | null;
+    const weekendBoxes = document.querySelectorAll<HTMLInputElement>(".weekend-checkbox");
+    const calculateBtn = document.getElementById("calculate-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const swapBtn = document.getElementById("swap-btn");
+    const rangeButtons = document.querySelectorAll(".quick-range-btn");
+
+    let country = resolveCountry();
+
+    function setText(id: string, value: string) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function syncCountryLabel() {
+      setText("exclude-holidays-label", `Exclude ${country.adjective} public holidays`);
+    }
+
+    function getWeekend(): number[] {
+      return Array.from(weekendBoxes)
+        .filter((box) => box.checked)
+        .map((box) => Number(box.value));
+    }
+
+    function calculate() {
+      if (!startInput?.value || !endInput?.value) return;
+      const start = startInput.value;
+      const end = endInput.value;
+      if (!isISODate(start) || !isISODate(end)) return;
+
+      const reversed = compareISODate(start, end) > 0;
+      const from = reversed ? end : start;
+      const to = reversed ? start : end;
+      const startYear = Number(from.slice(0, 4));
+      const endYear = Number(to.slice(0, 4));
+
+      const occurrences = getOccurrencesForYears(country.code, startYear - 1, endYear + 1);
+      const holidayMap = new Map<string, string>();
+      for (const occurrence of occurrences) {
+        holidayMap.set(effectiveDate(occurrence), occurrence.definition.name);
+      }
+
+      const useHolidays = excludeHolidays?.checked ?? true;
+      const breakdown = countBusinessDays(from, to, {
+        weekend: getWeekend(),
+        holidays: useHolidays ? [...holidayMap.keys()] : [],
+        inclusiveEnd: includeEnd?.checked ?? true,
+      });
+
+      setText("res-business-days", String(breakdown.businessDays));
+      setText("res-business-days-mini", String(breakdown.businessDays));
+      setText("res-calendar-days", String(breakdown.calendarDays));
+      setText("res-weekend-days", String(breakdown.weekendDays));
+      setText("res-holiday-days", String(breakdown.holidayDays));
+      setText("res-range", `${formatDateShort(from)} → ${formatDateShort(to)}`);
+      setText(
+        "res-hours-badge",
+        `≈ ${(breakdown.businessDays * 8).toLocaleString()} work hours at 8h/day`,
+      );
+
+      const warning = document.getElementById("empty-warning");
+      if (warning) warning.classList.toggle("hidden", !reversed);
+
+      const holidayWrap = document.getElementById("holiday-list-wrap");
+      const holidayList = document.getElementById("holiday-list");
+      if (holidayWrap && holidayList) {
+        if (breakdown.holidayDates.length > 0) {
+          holidayWrap.classList.remove("hidden");
+          holidayList.innerHTML = breakdown.holidayDates
+            .map((date) => {
+              const name = holidayMap.get(date) ?? "Public holiday";
+              return `<span class="text-[11px] px-2 py-1 rounded bg-hairline-soft border border-hairline text-body"><span class="font-semibold text-ink">${name}</span> · ${formatDateShort(date)}</span>`;
+            })
+            .join("");
+        } else {
+          holidayWrap.classList.add("hidden");
+          holidayList.innerHTML = "";
+        }
+      }
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("start", start);
+        url.searchParams.set("end", end);
+        url.searchParams.set("country", country.slug);
+        if (!(includeEnd?.checked ?? true)) url.searchParams.set("includeEnd", "0");
+        else url.searchParams.delete("includeEnd");
+        if (!useHolidays) url.searchParams.set("holidays", "0");
+        else url.searchParams.delete("holidays");
+        window.history.replaceState({}, "", url);
+      } catch {}
+    }
+
+    function setQuickRange(range: string) {
+      const today = todayISO();
+      if (!startInput || !endInput) return;
+      if (range === "this-month") {
+        const date = new Date(`${today}T00:00:00`);
+        const first = new Date(date.getFullYear(), date.getMonth(), 1);
+        const last = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+        startInput.value = `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}-01`;
+        endInput.value = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, "0")}-${String(last.getDate()).padStart(2, "0")}`;
+      } else if (range === "next-30") {
+        startInput.value = today;
+        endInput.value = addDays(today, 30);
+      } else if (range === "this-year") {
+        startInput.value = `${today.slice(0, 4)}-01-01`;
+        endInput.value = `${today.slice(0, 4)}-12-31`;
+      }
+      calculate();
+    }
+
+    function readUrl() {
+      const today = todayISO();
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const start = params.get("start");
+        const end = params.get("end");
+        if (startInput) startInput.value = start && isISODate(start) ? start : today;
+        if (endInput) endInput.value = end && isISODate(end) ? end : addDays(today, 30);
+        if (includeEnd) includeEnd.checked = params.get("includeEnd") !== "0";
+        if (excludeHolidays) excludeHolidays.checked = params.get("holidays") !== "0";
+      } catch {
+        if (startInput) startInput.value = today;
+        if (endInput) endInput.value = addDays(today, 30);
+      }
+    }
+
+    calculateBtn?.addEventListener("click", calculate);
+    [startInput, endInput].forEach((input) => input?.addEventListener("change", calculate));
+    includeEnd?.addEventListener("change", calculate);
+    excludeHolidays?.addEventListener("change", calculate);
+    weekendBoxes.forEach((box) => box.addEventListener("change", calculate));
+
+    swapBtn?.addEventListener("click", () => {
+      if (!startInput || !endInput) return;
+      [startInput.value, endInput.value] = [endInput.value, startInput.value];
+      calculate();
+    });
+
+    rangeButtons.forEach((btn) =>
+      btn.addEventListener("click", () => setQuickRange(btn.getAttribute("data-range") ?? "")),
+    );
+
+    resetBtn?.addEventListener("click", () => {
+      const today = todayISO();
+      if (startInput) startInput.value = today;
+      if (endInput) endInput.value = addDays(today, 30);
+      if (includeEnd) includeEnd.checked = true;
+      if (excludeHolidays) excludeHolidays.checked = true;
+      weekendBoxes.forEach((box) => {
+        box.checked = box.value === "0" || box.value === "6";
+      });
+      calculate();
+    });
+
+    document.addEventListener("country-change", () => {
+      country = resolveCountry();
+      syncCountryLabel();
+      calculate();
+    });
+
+    syncCountryLabel();
+    readUrl();
+    calculate();
+  });
+</script>

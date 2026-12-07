@@ -1,0 +1,291 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { COUNTRY_LIST } from "../../data/countries";
+import {
+  formatDateShort,
+  formatWeekdayShort,
+  relativeDayLabel,
+  todayISO,
+} from "../../lib/dateMath";
+import {
+  getCountryHolidayOverview,
+  getOccurrencesForCountry,
+} from "../../lib/holidayEngine";
+
+const today = todayISO();
+
+const countries = COUNTRY_LIST.map((country) => {
+  const overview = getCountryHolidayOverview(country.code, today);
+  const upcoming = overview
+    .filter((item) => item.next)
+    .sort((a, b) => (a.next!.date < b.next!.date ? -1 : 1));
+  return {
+    country,
+    upcoming,
+    holidayCount: getOccurrencesForCountry(country.code, Number(today.slice(0, 4))).length,
+  };
+});
+
+const popular = [
+  { country: "us", slug: "christmas", label: "Christmas (US)" },
+  { country: "gb", slug: "christmas", label: "Christmas (UK)" },
+  { country: "us", slug: "thanksgiving", label: "Thanksgiving (US)" },
+  { country: "ca", slug: "thanksgiving", label: "Thanksgiving (Canada)" },
+  { country: "us", slug: "independence-day", label: "4th of July (US)" },
+  { country: "gb", slug: "boxing-day", label: "Boxing Day (UK)" },
+  { country: "fr", slug: "bastille-day", label: "Bastille Day (France)" },
+  { country: "in", slug: "diwali", label: "Diwali (India)" },
+  { country: "in", slug: "holi", label: "Holi (India)" },
+  { country: "au", slug: "anzac-day", label: "ANZAC Day (Australia)" },
+  { country: "de", slug: "german-unity-day", label: "German Unity Day" },
+  { country: "it", slug: "republic-day", label: "Republic Day (Italy)" },
+];
+
+const FAQS = [
+  {
+    question: "How are the holiday countdowns calculated?",
+    answer:
+      "Each holiday is generated from its calendar rule: a fixed date, the nth weekday of a month, or an offset from Easter. The countdown ends at midnight at the start of the holiday in your local timezone, and the number of days is the number of calendar days remaining.",
+  },
+  {
+    question: "Why does a holiday have an observed date?",
+    answer:
+      "When a public holiday falls on a weekend, many countries move the day off to a nearby weekday. The United States observes Saturday holidays on the preceding Friday and Sunday holidays on the following Monday. The UK, Canada and Australia usually move the holiday to the next available weekday.",
+  },
+  {
+    question: "Do the countdowns include today?",
+    answer:
+      "If the holiday is today, the page shows a today state and counts down to next year's occurrence. Otherwise the day total is the number of calendar days from today until the holiday's midnight.",
+  },
+  {
+    question: "Are the dates available for every year?",
+    answer:
+      "Fixed-date and rule-based holidays are generated through 2035. Lunar and religious holidays that depend on local moon sightings use verified tables, and a date is shown as to be confirmed when it has not been published.",
+  },
+];
+
+const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name]));
+---
+
+<Layout
+  title="Holiday Countdowns – Days Until Every Public Holiday"
+  description="Live countdowns to Christmas, Thanksgiving, New Year, Diwali, Easter and more. Browse public holidays for the US, UK, Canada, Australia, France, Germany, Italy and India."
+  keywords={[
+    "holiday countdown",
+    "days until christmas",
+    "days until thanksgiving",
+    "public holidays",
+    "holiday calculator",
+  ]}
+  faqs={FAQS}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Holiday Countdowns", url: "/holidays" },
+  ]}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="holidays" />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Holiday Countdowns" },
+        ]}
+      />
+
+      <section class="mb-6">
+        <span class="mono-eyebrow text-mute block mb-2">Live countdowns</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+          Holiday Countdowns
+        </h1>
+        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+          See exactly how many days remain until each public holiday. Every holiday
+          has its own page with a live countdown to local midnight, the next five
+          years of dates, and the observed weekday when the date falls on a weekend.
+        </p>
+      </section>
+
+      <section aria-labelledby="countries-heading" class="mb-10">
+        <h2 id="countries-heading" class="text-lg font-bold text-ink font-display tracking-tight mb-4">
+          Choose a country
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {
+            countries.map(({ country, upcoming, holidayCount }) => {
+              const next = upcoming[0]?.next;
+              return (
+                <a
+                  href={`/holidays/${country.slug}`}
+                  class="card group hover:border-link/40 transition-colors focus:outline-none focus:ring-2 focus:ring-link/40"
+                >
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <img
+                        src={country.flagUrl}
+                        alt={`${country.name} flag`}
+                        class="w-8 h-5.5 object-cover rounded-[3px] border border-hairline"
+                      />
+                      <div>
+                        <h3 class="font-semibold text-ink text-sm group-hover:text-link transition-colors">
+                          {country.name}
+                        </h3>
+                        <p class="text-[11px] text-mute mt-0.5">
+                          {holidayCount} public holidays in {today.slice(0, 4)}
+                        </p>
+                      </div>
+                    </div>
+                    <svg class="w-4 h-4 text-mute group-hover:text-link transition-colors shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+
+                  {next ? (
+                    <div class="mt-3 pt-3 border-t border-hairline">
+                      <p class="text-[10px] font-mono uppercase tracking-wider text-mute mb-1">
+                        Next holiday
+                      </p>
+                      <div class="flex items-baseline justify-between gap-2">
+                        <span class="text-sm font-medium text-ink truncate">
+                          {next.definition.name}
+                        </span>
+                        <span
+                          class="text-xs font-mono text-link shrink-0"
+                          data-relative-date={next.date}
+                        >
+                          {relativeDayLabel(next.date, today)}
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-mute mt-0.5 font-mono">
+                        {formatWeekdayShort(next.date)}, {formatDateShort(next.date)}
+                        {next.observedDate && ` · observed ${formatDateShort(next.observedDate)}`}
+                      </p>
+                    </div>
+                  ) : (
+                    <p class="mt-3 pt-3 border-t border-hairline text-xs text-mute">
+                      Dates for this country are being updated.
+                    </p>
+                  )}
+                </a>
+              );
+            })
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="popular-heading" class="mb-10">
+        <h2 id="popular-heading" class="text-lg font-bold text-ink font-display tracking-tight mb-1">
+          Popular countdowns
+        </h2>
+        <p class="text-xs text-mute mb-4">
+          Jump straight to the most requested holiday pages.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {
+            popular.map((item) => (
+              <a
+                href={`/holidays/${item.country}/${item.slug}`}
+                class="btn-ghost-sm"
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="all-heading">
+        <h2 id="all-heading" class="text-lg font-bold text-ink font-display tracking-tight mb-4">
+          All holiday pages
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {
+            countries.map(({ country, upcoming }) => (
+              <div class="card">
+                <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-hairline">
+                  <a
+                    href={`/holidays/${country.slug}`}
+                    class="flex items-center gap-2.5 group"
+                  >
+                    <img
+                      src={country.flagUrl}
+                      alt={`${country.name} flag`}
+                      class="w-6 h-4 object-cover rounded-[2px] border border-hairline"
+                    />
+                    <span class="text-sm font-semibold text-ink group-hover:text-link transition-colors">
+                      {country.name}
+                    </span>
+                  </a>
+                  <span class="text-[10px] font-mono uppercase text-mute">
+                    {COUNTRY_NAMES[country.code]}
+                  </span>
+                </div>
+                <ul class="space-y-1.5">
+                  {upcoming.slice(0, 5).map(({ next }) => (
+                    <li>
+                      <a
+                        href={`/holidays/${country.slug}/${next!.definition.slug}`}
+                        class="flex items-center justify-between gap-2 text-xs py-1 group"
+                      >
+                        <span class="text-body group-hover:text-link transition-colors truncate">
+                          {next!.definition.name}
+                        </span>
+                        <span class="text-mute font-mono shrink-0">
+                          {formatDateShort(next!.date)}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="card mt-10">
+        <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-3">
+          How holiday countdowns work
+        </h2>
+        <div class="max-w-3xl space-y-3 text-sm leading-relaxed text-body">
+          <p>
+            A holiday countdown is simply the number of calendar days between
+            today and the holiday's date. This site calculates that gap in UTC so
+            daylight saving never adds or removes a day, then displays the local
+            hours, minutes and seconds remaining until midnight at the start of
+            the holiday.
+          </p>
+          <p>
+            Fixed holidays such as Christmas and New Year always fall on the same
+            date. Floating holidays such as Thanksgiving and Memorial Day are
+            defined as the nth weekday of a month, and Easter-based holidays move
+            with the lunar calendar. Each rule is evaluated for the requested
+            year, so the pages keep working beyond the current year.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>
+
+<script>
+  import { diffCalendarDays, todayISO } from "../../lib/dateMath";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const today = todayISO();
+    document.querySelectorAll<HTMLElement>("[data-relative-date]").forEach((el) => {
+      const date = el.getAttribute("data-relative-date");
+      if (!date) return;
+      const diff = diffCalendarDays(today, date);
+      if (diff === 0) el.textContent = "Today";
+      else if (diff === 1) el.textContent = "Tomorrow";
+      else if (diff > 1) el.textContent = `In ${diff} days`;
+      else el.textContent = `${Math.abs(diff)} days ago`;
+    });
+  });
+</script>

@@ -1,0 +1,62 @@
+import type { ISODate } from "../lib/dateMath";
+
+export type CountryCode = "US" | "FR" | "IT" | "IN" | "GB" | "DE" | "CA" | "AU";
+
+export type ObservedRule = "us-federal" | "next-weekday" | "none";
+
+export interface CountryInfo {
+  code: CountryCode;
+  slug: string;
+  name: string;
+  flag: string;
+  flagUrl: string;
+  adjective: string;
+  observedRule: ObservedRule;
+}
+
+export type HolidayRule =
+  | { kind: "fixed"; month: number; day: number }
+  | { kind: "nth-weekday"; month: number; weekday: number; nth: number }
+  | { kind: "before-date"; month: number; day: number; weekday: number }
+  | { kind: "easter"; offset: number }
+  | { kind: "explicit"; dates: Record<number, string> };
+
+export interface HolidayRuleDefinition {
+  /** Unique within a country. */
+  id: string;
+  /** URL segment. Unique within a country. */
+  slug: string;
+  country: CountryCode;
+  name: string;
+  localName?: string;
+  type: string;
+  rule: HolidayRule;
+  /** Whether the country's weekend-observation rule applies. */
+  observed?: boolean;
+  coverageStart?: number;
+  coverageEnd?: number;
+  aliases?: string[];
+  /** Key into the holiday content map. Defaults to `id`. */
+  contentId?: string;
+}
+
+export interface HolidayContent {
+  summary: string;
+  about: string;
+  history?: string;
+  planning?: string;
+}
+
+export interface HolidayDefinition extends HolidayRuleDefinition, HolidayContent {}
+
+export interface HolidayOccurrence {
+  definition: HolidayRuleDefinition;
+  /** The actual calendar date of the holiday. */
+  date: ISODate;
+  year: number;
+  /**
+   * The weekday on which offices observe the holiday when the actual date
+   * falls on a weekend. `null` when no substitution is needed.
+   */
+  observedDate: ISODate | null;
+}
