@@ -212,13 +212,13 @@ const FAQS = [
         </h2>
         <p class="text-sm leading-relaxed text-body max-w-3xl">
           Need to know how many working days a project has around these dates? The
-          <a href={`/business-days?country=${country.slug}`} class="text-link hover:text-link-deep underline underline-offset-2">
+          <a href={`/business-days/${country.businessSlug}/`} class="text-link hover:text-link-deep underline underline-offset-2">
             business days calculator
           </a>
           excludes weekends and the {country.adjective.toLowerCase()} public
           holidays shown on this page, including the observed weekday. You can
           also
-          <a href={`/add-subtract?country=${country.slug}`} class="text-link hover:text-link-deep underline underline-offset-2">
+          <a href={`/add-subtract/`} class="text-link hover:text-link-deep underline underline-offset-2">
             add or subtract days
           </a>
           from any holiday date.

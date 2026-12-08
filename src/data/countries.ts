@@ -4,6 +4,7 @@ export const COUNTRIES: Record<CountryCode, CountryInfo> = {
   US: {
     code: "US",
     slug: "us",
+    businessSlug: "us",
     name: "United States",
     flag: "🇺🇸",
     flagUrl: "/flags/us.svg",
@@ -13,6 +14,7 @@ export const COUNTRIES: Record<CountryCode, CountryInfo> = {
   GB: {
     code: "GB",
     slug: "gb",
+    businessSlug: "uk",
     name: "United Kingdom",
     flag: "🇬🇧",
     flagUrl: "/flags/gb.svg",
@@ -22,6 +24,7 @@ export const COUNTRIES: Record<CountryCode, CountryInfo> = {
   CA: {
     code: "CA",
     slug: "ca",
+    businessSlug: "canada",
     name: "Canada",
     flag: "🇨🇦",
     flagUrl: "/flags/ca.svg",
@@ -31,6 +34,7 @@ export const COUNTRIES: Record<CountryCode, CountryInfo> = {
   AU: {
     code: "AU",
     slug: "au",
+    businessSlug: "australia",
     name: "Australia",
     flag: "🇦🇺",
     flagUrl: "/flags/au.svg",
@@ -40,6 +44,7 @@ export const COUNTRIES: Record<CountryCode, CountryInfo> = {
   FR: {
     code: "FR",
     slug: "fr",
+    businessSlug: "france",
     name: "France",
     flag: "🇫🇷",
     flagUrl: "/flags/fr.svg",
@@ -49,6 +54,7 @@ export const COUNTRIES: Record<CountryCode, CountryInfo> = {
   DE: {
     code: "DE",
     slug: "de",
+    businessSlug: "germany",
     name: "Germany",
     flag: "🇩🇪",
     flagUrl: "/flags/de.svg",
@@ -58,6 +64,7 @@ export const COUNTRIES: Record<CountryCode, CountryInfo> = {
   IT: {
     code: "IT",
     slug: "it",
+    businessSlug: "italy",
     name: "Italy",
     flag: "🇮🇹",
     flagUrl: "/flags/it.svg",
@@ -67,6 +74,7 @@ export const COUNTRIES: Record<CountryCode, CountryInfo> = {
   IN: {
     code: "IN",
     slug: "in",
+    businessSlug: "india",
     name: "India",
     flag: "🇮🇳",
     flagUrl: "/flags/in.svg",
@@ -80,6 +88,28 @@ export const COUNTRY_LIST = Object.values(COUNTRIES);
 export const COUNTRY_BY_SLUG: Record<string, CountryInfo> = Object.fromEntries(
   COUNTRY_LIST.map((country) => [country.slug, country]),
 );
+
+export const COUNTRY_BY_BUSINESS_SLUG: Record<string, CountryInfo> = Object.fromEntries(
+  COUNTRY_LIST.map((country) => [country.businessSlug, country]),
+);
+
+/**
+ * Resolve a country from any URL-friendly value. Accepts the ISO code (`GB`),
+ * the holiday slug (`gb`) and the business-days slug (`uk`), so old links and
+ * parameterized deep links keep working.
+ */
+export function resolveCountryParam(
+  value: string | null | undefined,
+): CountryInfo | undefined {
+  if (!value) return undefined;
+  const normalized = value.trim().toLowerCase();
+  return COUNTRY_LIST.find(
+    (country) =>
+      country.code.toLowerCase() === normalized ||
+      country.slug.toLowerCase() === normalized ||
+      country.businessSlug.toLowerCase() === normalized,
+  );
+}
 
 export function isCountryCode(value: unknown): value is CountryCode {
   return typeof value === "string" && value in COUNTRIES;

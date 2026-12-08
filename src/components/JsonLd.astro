@@ -1,15 +1,31 @@
 ---
+interface WebApplicationConfig {
+  name: string;
+  description: string;
+  features?: string[];
+}
+
 interface Props {
   siteUrl?: string;
+  /** Clean, query-free page path used for page-specific @id values. */
+  pagePath?: string;
   faqs?: { question: string; answer: string }[];
   breadcrumbs?: { name: string; url: string }[];
+  /** Emit a page-specific WebApplication entity when supplied. */
+  webApplication?: WebApplicationConfig | false;
 }
 
 const {
   siteUrl = 'https://onlinedayscalculator.com',
+  pagePath = '/',
   faqs = [],
   breadcrumbs = [],
+  webApplication,
 } = Astro.props;
+
+// Always use the pathname so query parameters can never leak into schema URLs.
+const cleanPath = new URL(pagePath, siteUrl).pathname;
+const pageUrl = new URL(cleanPath, siteUrl).href;
 
 const organization = {
   '@type': 'Organization',
@@ -35,52 +51,51 @@ const website = {
   inLanguage: 'en',
 };
 
-const webApplication = {
-  '@type': 'WebApplication',
-  '@id': `${siteUrl}/#app`,
-  name: 'Days Calculator',
-  alternateName: [
-    'Online Days Calculator',
-    'Date Difference Calculator',
-    'Business Days Calculator',
-    'How Many Days Calculator',
-    'Days Between Dates Calculator',
-    'Holiday Countdown',
-  ],
-  url: siteUrl,
-  description:
-    'Calculate exact date differences in days, weeks, months, working days, and hours. View live countdowns to US, UK, France, India, and other national holidays worldwide.',
-  applicationCategory: 'UtilityApplication',
-  applicationSubCategory: 'Date and Time Calculator',
-  operatingSystem: 'Web Browser',
-  browserRequirements: 'Requires JavaScript',
-  isAccessibleForFree: true,
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-    availability: 'https://schema.org/InStock',
-  },
-  featureList: [
-    'Date difference calculator with calendar picker',
-    'Real days and calendar days count between two dates',
-    'Business/working days calculation (excludes weekends)',
-    'International holiday countdowns (US, UK, France, India, Germany, Canada, Australia)',
-    'Add/subtract days, weeks, months, years from any date',
-    'Hours to days conversion with minutes and seconds',
-    'Days since a past date and days alive (age in days)',
-    'Real-time holiday countdowns with local names',
-    'Copy/shareable result summary',
-  ],
-  screenshot: `${siteUrl}/og-image.png`,
-  publisher: { '@id': `${siteUrl}/#organization` },
-};
+const app = webApplication
+  ? {
+      '@type': 'WebApplication',
+      '@id': `${pageUrl}#app`,
+      name: webApplication.name,
+      alternateName: [
+        'Online Days Calculator',
+        'Date Difference Calculator',
+        'Business Days Calculator',
+        'How Many Days Calculator',
+        'Days Between Dates Calculator',
+        'Holiday Countdown',
+      ],
+      url: pageUrl,
+      description: webApplication.description,
+      applicationCategory: 'UtilityApplication',
+      applicationSubCategory: 'Date and Time Calculator',
+      operatingSystem: 'Web Browser',
+      browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+      },
+      featureList: webApplication.features ?? [
+        'Date difference calculator with calendar picker',
+        'Real days and calendar days count between two dates',
+        'Business/working days calculation (excludes weekends)',
+        'International holiday countdowns',
+        'Add/subtract days, weeks, months, years from any date',
+        'Hours to days conversion with minutes and seconds',
+      ],
+      screenshot: `${siteUrl}/og-image.png`,
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      publisher: { '@id': `${siteUrl}/#organization` },
+    }
+  : null;
 
 const faqPage =
   faqs.length > 0
     ? {
         '@type': 'FAQPage',
-        '@id': `${siteUrl}${Astro.url.pathname}#faq`,
+        '@id': `${pageUrl}#faq`,
         mainEntity: faqs.map((faq) => ({
           '@type': 'Question',
           name: faq.question,
@@ -96,7 +111,7 @@ const breadcrumbList =
   breadcrumbs.length > 0
     ? {
         '@type': 'BreadcrumbList',
-        '@id': `${siteUrl}${Astro.url.pathname}#breadcrumb`,
+        '@id': `${pageUrl}#breadcrumb`,
         itemListElement: breadcrumbs.map((crumb, index) => ({
           '@type': 'ListItem',
           position: index + 1,
@@ -109,7 +124,7 @@ const breadcrumbList =
 const graph = [
   organization,
   website,
-  webApplication,
+  ...(app ? [app] : []),
   ...(faqPage ? [faqPage] : []),
   ...(breadcrumbList ? [breadcrumbList] : []),
 ];

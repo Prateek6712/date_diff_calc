@@ -6,7 +6,10 @@ export type ObservedRule = "us-federal" | "next-weekday" | "none";
 
 export interface CountryInfo {
   code: CountryCode;
+  /** Slug used by the holiday pages (/holidays/[slug]/). */
   slug: string;
+  /** Human-friendly slug used by the business-days pages (/business-days/[slug]/). */
+  businessSlug: string;
   name: string;
   flag: string;
   flagUrl: string;

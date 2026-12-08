@@ -1,0 +1,171 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import BusinessDaysCalculator from "../../components/BusinessDaysCalculator.astro";
+import { COUNTRY_LIST } from "../../data/countries";
+
+const FAQS = [
+  {
+    question: "How are business days counted?",
+    answer:
+      "Every calendar day in the range is checked. Saturdays and Sundays are removed, and public holidays for the selected country are removed using their observed dates. The remaining days are business days.",
+  },
+  {
+    question: "Does the end date count?",
+    answer:
+      "By default both the start and end dates count. Uncheck include end date to count the interval between the dates instead, which is the usual choice for hotel nights and project durations.",
+  },
+  {
+    question: "How are weekend holidays handled?",
+    answer:
+      "Observed dates are used. In the United States a Saturday holiday is observed on the preceding Friday and a Sunday holiday on the following Monday. The UK, Canada and Australia move weekend holidays to the next available weekday.",
+  },
+  {
+    question: "Can I count working days for a different weekend?",
+    answer:
+      "Yes. Untick the weekend days that are working days in your country or company, and tick any additional non-working days such as Friday and Saturday.",
+  },
+  {
+    question: "How many business days are in a year?",
+    answer:
+      "A normal year has 260 or 261 Monday-to-Friday days. After public holidays the total is usually between 250 and 257, depending on the country and which holidays fall on weekdays.",
+  },
+];
+---
+
+<Layout
+  title="Business Days Calculator"
+  description="Count business days, working days and weekends between two dates. Exclude public holidays using observed dates for the US, UK, Canada, Australia, France, Germany, Italy and India."
+  keywords={[
+    "business days calculator",
+    "working days calculator",
+    "business day counter",
+    "workdays between dates",
+    "public holidays",
+  ]}
+  faqs={FAQS}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Business Days", url: "/business-days/" },
+  ]}
+  webApplication={{
+    name: "Business Days Calculator",
+    description:
+      "Count business days and working days between two dates, excluding weekends and public holidays for eight countries.",
+    features: [
+      "Business day count between two dates",
+      "Weekend selection for different working weeks",
+      "Public holiday exclusion using observed dates",
+      "Country-specific holiday calendars",
+    ],
+  }}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="business-days" />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Business Days" },
+        ]}
+      />
+
+      <section class="mb-6">
+        <span class="mono-eyebrow text-mute block mb-2">Working days</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+          Business Days Calculator
+        </h1>
+        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+          Count the working days between two dates. Weekends and public holidays
+          are removed, and holiday dates use the observed weekday for the country
+          you select.
+        </p>
+      </section>
+
+      <BusinessDaysCalculator />
+
+      <section class="mt-10" aria-labelledby="business-days-how-to">
+        <div class="card">
+          <span class="mono-eyebrow text-mute block mb-2">Guide</span>
+          <h2 id="business-days-how-to" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-4">
+            How to Use the Business Days Calculator
+          </h2>
+          <ol class="space-y-3 text-sm leading-relaxed text-body list-none">
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">1</span>
+              <span><strong class="text-ink font-semibold">Choose the start date.</strong> Type it or use the date picker; the default is today.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">2</span>
+              <span><strong class="text-ink font-semibold">Choose the end date.</strong> Use the second picker or a quick range: this month, next 30 days or this year.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">3</span>
+              <span><strong class="text-ink font-semibold">Set your weekend.</strong> Saturday and Sunday are non-working by default. Change the ticks for a different working week.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">4</span>
+              <span><strong class="text-ink font-semibold">Select the country.</strong> Its public holidays are removed using observed dates, so weekend holidays move to the weekday the office closes.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">5</span>
+              <span><strong class="text-ink font-semibold">Read the result.</strong> Business days, calendar days, weekend days and excluded public holidays are shown together.</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="business-days-by-country">
+        <div class="card">
+          <h2 id="business-days-by-country" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-2">
+            Business Days by Country
+          </h2>
+          <p class="text-sm leading-relaxed text-body max-w-3xl mb-5">
+            Open a country page to see the calculator preloaded with that
+            country's holiday calendar and its observed weekend rules.
+          </p>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            {COUNTRY_LIST.map((country) => (
+              <li>
+                <a
+                  href={`/business-days/${country.businessSlug}/`}
+                  class="flex items-center gap-2 px-3 py-2 rounded-md border border-hairline bg-canvas hover:bg-hairline-soft text-sm text-body hover:text-ink transition-colors"
+                >
+                  <img
+                    src={country.flagUrl}
+                    alt={`${country.name} flag`}
+                    class="w-5 h-3.5 object-cover rounded-[2px] border border-hairline/60"
+                    loading="lazy"
+                  />
+                  <span>{country.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="faq" aria-labelledby="business-days-faq">
+        <span class="mono-eyebrow text-mute block mb-2">FAQ</span>
+        <h2 id="business-days-faq" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-5">
+          Frequently Asked Questions
+        </h2>
+        <dl class="divide-y divide-hairline">
+          {FAQS.map((faq) => (
+            <div class="py-4 first:pt-0 last:pb-0">
+              <dt>
+                <h3 class="font-semibold text-ink text-sm mb-1.5">{faq.question}</h3>
+              </dt>
+              <dd class="text-sm leading-relaxed text-body">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

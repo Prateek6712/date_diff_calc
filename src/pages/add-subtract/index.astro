@@ -1,0 +1,167 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import AddSubtractCalculator from "../../components/AddSubtractCalculator.astro";
+import { DATE_OFFSETS } from "../../data/dateOffsets";
+
+const FAQS = [
+  {
+    question: "How does adding months handle the end of the month?",
+    answer:
+      "Months are added with end-of-month clamping. January 31 plus one month becomes February 28, or February 29 in a leap year, instead of spilling into March. Days are applied after the month shift, so January 31 plus one month plus one day gives March 1 in a non-leap year.",
+  },
+  {
+    question: "What happens when I add a year to February 29?",
+    answer:
+      "A leap day is clamped to February 28 in a non-leap year. February 29, 2028 plus one year is February 28, 2029.",
+  },
+  {
+    question: "Does business-day mode exclude public holidays?",
+    answer:
+      "Yes, when the exclude holidays option is on. It uses the observed dates for the country you select, so a Saturday holiday observed on the preceding Friday is removed from the working-day count on the Friday.",
+  },
+  {
+    question: "Are weeks counted as seven calendar days?",
+    answer:
+      "In calendar mode a week is seven days. In business-day mode a week is five business days, so adding one week moves the result forward five working days.",
+  },
+  {
+    question: "Is the calculation done on the device?",
+    answer:
+      "Yes. The date arithmetic runs entirely in your browser and nothing is uploaded.",
+  },
+];
+---
+
+<Layout
+  title="Add or Subtract Days From a Date"
+  description="Add or subtract days, weeks, months and years from any date. Correct month-end clamping, leap-year handling, optional business-day mode and public-holiday exclusion."
+  keywords={[
+    "add days to a date",
+    "subtract days from a date",
+    "date calculator",
+    "business days",
+    "add months to date",
+    "add years to date",
+  ]}
+  faqs={FAQS}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Add / Subtract", url: "/add-subtract/" },
+  ]}
+  webApplication={{
+    name: "Add or Subtract Days Calculator",
+    description:
+      "Shift any date by years, months, weeks and days, with month-end clamping, leap-year handling and optional business-day mode.",
+    features: [
+      "Add or subtract days, weeks, months and years",
+      "End-of-month clamping and leap-year handling",
+      "Business-day mode with public holidays excluded",
+      "Result weekday, day of year and ISO week",
+    ],
+  }}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="add-subtract" />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Add / Subtract" },
+        ]}
+      />
+
+      <section class="mb-6">
+        <span class="mono-eyebrow text-mute block mb-2">Date arithmetic</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+          Add or Subtract Days From a Date
+        </h1>
+        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+          Shift any date by years, months, weeks and days. Month lengths and leap
+          years are handled correctly, and business-day mode skips weekends and
+          the public holidays of your selected country.
+        </p>
+      </section>
+
+      <AddSubtractCalculator amount={30} operation="add" />
+
+      <section class="mt-10" aria-labelledby="add-subtract-how-to">
+        <div class="card">
+          <span class="mono-eyebrow text-mute block mb-2">Guide</span>
+          <h2 id="add-subtract-how-to" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-4">
+            How to Use the Add or Subtract Date Calculator
+          </h2>
+          <ol class="space-y-3 text-sm leading-relaxed text-body list-none">
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">1</span>
+              <span><strong class="text-ink font-semibold">Pick the starting date.</strong> Today is filled in by default, so a +30 day calculation works straight away.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">2</span>
+              <span><strong class="text-ink font-semibold">Choose Add or Subtract.</strong> The operation applies to years, months, weeks and days together.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">3</span>
+              <span><strong class="text-ink font-semibold">Enter the offset.</strong> Use years, months, weeks and days, or jump to a preset such as +7 or +90 days.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">4</span>
+              <span><strong class="text-ink font-semibold">Optional: business days only.</strong> Tick it to skip weekends and the public holidays of the selected country.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">5</span>
+              <span><strong class="text-ink font-semibold">Read the result.</strong> The result date, weekday, day of year, ISO week and days left in the year are shown.</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="popular-offsets">
+        <div class="card">
+          <h2 id="popular-offsets" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-2">
+            Popular Date Offsets
+          </h2>
+          <p class="text-sm leading-relaxed text-body max-w-3xl mb-5">
+            Open a dedicated page for the offset you need. Each page shows the
+            exact date, weekday and calendar details for that shift.
+          </p>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {DATE_OFFSETS.map((preset) => (
+              <li>
+                <a
+                  href={`/add-subtract/${preset.slug}/`}
+                  class="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-hairline bg-canvas hover:bg-hairline-soft text-sm text-body hover:text-ink transition-colors"
+                >
+                  <span>{preset.label}</span>
+                  <span aria-hidden="true" class="font-mono text-xs text-mute">{preset.shortLabel}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="faq" aria-labelledby="add-subtract-faq">
+        <span class="mono-eyebrow text-mute block mb-2">FAQ</span>
+        <h2 id="add-subtract-faq" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-5">
+          Frequently Asked Questions
+        </h2>
+        <dl class="divide-y divide-hairline">
+          {FAQS.map((faq) => (
+            <div class="py-4 first:pt-0 last:pb-0">
+              <dt>
+                <h3 class="font-semibold text-ink text-sm mb-1.5">{faq.question}</h3>
+              </dt>
+              <dd class="text-sm leading-relaxed text-body">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

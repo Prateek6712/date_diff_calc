@@ -5,6 +5,7 @@ import SiteFooter from "../../../components/SiteFooter.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import LiveCountdown from "../../../components/LiveCountdown.astro";
 import { COUNTRY_LIST } from "../../../data/countries";
+import { DATE_OFFSET_BY_SLUG } from "../../../data/dateOffsets";
 import { getRulesForCountry, findRuleById } from "../../../data/holidayRules";
 import { getHolidayContent } from "../../../data/holidayContent";
 import {
@@ -42,6 +43,11 @@ const nextYearOccurrence = next
   : undefined;
 
 const daysAway = next ? diffCalendarDays(today, next.date) : null;
+const offsetSlug = daysAway !== null ? `${daysAway}-days-from-today` : "";
+const offsetHref =
+  offsetSlug && DATE_OFFSET_BY_SLUG[offsetSlug]
+    ? `/add-subtract/${offsetSlug}/`
+    : "/add-subtract/";
 const headlineYear = next?.year ?? Number(today.slice(0, 4));
 const pageTitle = next
   ? `How Many Days Until ${rule.name} ${next.year}?`
@@ -280,7 +286,7 @@ const eventSchema = next
                 <h2 class="text-sm font-semibold text-ink mb-3">Count it your way</h2>
                 <div class="space-y-2.5">
                   <a
-                    href={`/business-days?country=${country.slug}&start=${today}&end=${next.date}&holidays=1`}
+                    href={`/business-days/${country.businessSlug}/`}
                     class="block p-3 rounded-md border border-hairline hover:border-link/40 transition-colors group"
                   >
                     <span class="block text-xs font-medium text-ink group-hover:text-link transition-colors">
@@ -291,7 +297,7 @@ const eventSchema = next
                     </span>
                   </a>
                   <a
-                    href={`/add-subtract?country=${country.slug}&date=${today}&days=${Math.max(0, daysAway ?? 0)}`}
+                    href={offsetHref}
                     class="block p-3 rounded-md border border-hairline hover:border-link/40 transition-colors group"
                   >
                     <span class="block text-xs font-medium text-ink group-hover:text-link transition-colors">

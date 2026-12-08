@@ -295,6 +295,13 @@ html.dark .mesh-gradient-bg {
 
 html.dark .calendar-popover {
   box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+
+/* The virtual calendar is the only date picker for DatePicker fields. */
+.date-picker-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
 }
 
 /* Dark mode toggle icons */

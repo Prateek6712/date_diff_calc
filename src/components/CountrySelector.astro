@@ -4,16 +4,29 @@ import { COUNTRIES } from '../data/countries';
 interface Props {
   id?: string;
   className?: string;
+  /** Default country code used when the URL has no ?country= value. */
+  defaultCountry?: string;
+  /** Render dropdown entries as links to the static business-days pages. */
+  countryLinks?: boolean;
 }
 
-const { id = 'country-select', className = '' } = Astro.props;
+const {
+  id = 'country-select',
+  className = '',
+  defaultCountry = 'US',
+  countryLinks = false,
+} = Astro.props;
+
+const initialCountry =
+  Object.values(COUNTRIES).find((country) => country.code === defaultCountry) ??
+  COUNTRIES.US;
 ---
 
-<div class={`relative country-selector-wrapper ${className}`}>
+<div class={`relative country-selector-wrapper ${className}`} data-default-country={initialCountry.code}>
   <!-- Hidden native select for accessibility and script compatibility -->
   <select id={id} class="sr-only" aria-label="Select Country for Holidays">
     {Object.values(COUNTRIES).map(c => (
-      <option value={c.code}>
+      <option value={c.code} selected={c.code === initialCountry.code}>
         {c.name} ({c.code})
       </option>
     ))}
@@ -30,12 +43,12 @@ const { id = 'country-select', className = '' } = Astro.props;
   >
     <img
       id="country-flag-icon"
-      src="/flags/us.svg"
-      alt="United States flag"
+      src={initialCountry.flagUrl}
+      alt={`${initialCountry.name} flag`}
       class="w-4.5 h-3.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0"
     />
     <span id="country-selected-label" class="text-ink text-xs font-medium max-w-[130px] sm:max-w-none truncate">
-      United States (US)
+      {initialCountry.name} ({initialCountry.code})
     </span>
     <svg class="w-3 h-3 text-mute pointer-events-none shrink-0 transition-transform duration-150" id="country-selector-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -50,28 +63,57 @@ const { id = 'country-select', className = '' } = Astro.props;
     aria-label="Select Country"
   >
     {Object.values(COUNTRIES).map(c => (
-      <button
-        type="button"
-        role="option"
-        data-country-code={c.code}
-        data-country-name={c.name}
-        data-flag-url={c.flagUrl}
-        class="country-option-btn w-full flex items-center justify-between px-3 py-2 text-left hover:bg-hairline-soft transition-colors cursor-pointer text-ink font-medium"
-      >
-        <span class="flex items-center gap-2.5">
-          <img
-            src={c.flagUrl}
-            alt={`${c.name} flag`}
-            class="w-5 h-3.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0"
-            loading="lazy"
-          />
-          <span class="text-xs">{c.name}</span>
-          <span class="text-[10px] text-mute font-mono">({c.code})</span>
-        </span>
-        <svg class="country-check-icon w-3.5 h-3.5 text-link hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-        </svg>
-      </button>
+      countryLinks ? (
+        <a
+          href={`/business-days/${c.businessSlug}/`}
+          role="option"
+          data-country-code={c.code}
+          data-country-name={c.name}
+          data-country-slug={c.slug}
+          data-business-slug={c.businessSlug}
+          data-flag-url={c.flagUrl}
+          class={`country-option-btn w-full flex items-center justify-between px-3 py-2 text-left hover:bg-hairline-soft transition-colors cursor-pointer text-ink font-medium ${c.code === initialCountry.code ? 'bg-hairline-soft/60' : ''}`}
+        >
+          <span class="flex items-center gap-2.5">
+            <img
+              src={c.flagUrl}
+              alt={`${c.name} flag`}
+              class="w-5 h-3.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0"
+              loading="lazy"
+            />
+            <span class="text-xs">{c.name}</span>
+            <span class="text-[10px] text-mute font-mono">({c.code})</span>
+          </span>
+          <svg class={`country-check-icon w-3.5 h-3.5 text-link shrink-0 ${c.code === initialCountry.code ? '' : 'hidden'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+          </svg>
+        </a>
+      ) : (
+        <button
+          type="button"
+          role="option"
+          data-country-code={c.code}
+          data-country-name={c.name}
+          data-country-slug={c.slug}
+          data-business-slug={c.businessSlug}
+          data-flag-url={c.flagUrl}
+          class="country-option-btn w-full flex items-center justify-between px-3 py-2 text-left hover:bg-hairline-soft transition-colors cursor-pointer text-ink font-medium"
+        >
+          <span class="flex items-center gap-2.5">
+            <img
+              src={c.flagUrl}
+              alt={`${c.name} flag`}
+              class="w-5 h-3.5 object-cover rounded-[2px] shadow-2xs border border-hairline/60 shrink-0"
+              loading="lazy"
+            />
+            <span class="text-xs">{c.name}</span>
+            <span class="text-[10px] text-mute font-mono">({c.code})</span>
+          </span>
+          <svg class="country-check-icon w-3.5 h-3.5 text-link hidden shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+          </svg>
+        </button>
+      )
     ))}
   </div>
 </div>
@@ -141,16 +183,24 @@ const { id = 'country-select', className = '' } = Astro.props;
       if (e.key === 'Escape') closeMenu();
     });
 
-    // Determine initial country from URL first, then localStorage, then nativeSelect value or 'US'
+    // Determine initial country from URL first, then the page default, then
+    // localStorage, then the native select value or 'US'.
     const validCodes = Array.from(optionBtns).map(b => b.getAttribute('data-country-code'));
-    let initialCode = 'US';
+    const wrapper = document.querySelector('.country-selector-wrapper');
+    const defaultCountry = wrapper?.getAttribute('data-default-country') || 'US';
+    let initialCode = defaultCountry;
     try {
-      const urlCountry = new URLSearchParams(window.location.search).get('country');
-      const matched = Array.from(optionBtns).find(
-        b => b.getAttribute('data-country-code')?.toLowerCase() === urlCountry?.toLowerCase(),
-      );
+      const urlCountry = new URLSearchParams(window.location.search).get('country')?.toLowerCase();
+      const matched = Array.from(optionBtns).find((b) => {
+        const candidates = [
+          b.getAttribute('data-country-code') || '',
+          b.getAttribute('data-country-slug') || '',
+          b.getAttribute('data-business-slug') || '',
+        ].map((value) => value.toLowerCase());
+        return urlCountry ? candidates.includes(urlCountry) : false;
+      });
       if (matched) {
-        initialCode = matched.getAttribute('data-country-code') || 'US';
+        initialCode = matched.getAttribute('data-country-code') || defaultCountry;
       } else {
         const stored = localStorage.getItem('selected_country');
         if (stored && validCodes.includes(stored)) {
@@ -176,6 +226,14 @@ const { id = 'country-select', className = '' } = Astro.props;
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const code = btn.getAttribute('data-country-code');
+        if (btn.tagName === 'A') {
+          // Static business-days pages: remember the choice, then let the
+          // browser navigate to the country page without adding query params.
+          try {
+            if (code) localStorage.setItem('selected_country', code);
+          } catch (err) {}
+          return;
+        }
         if (code && nativeSelect) {
           try {
             localStorage.setItem('selected_country', code);

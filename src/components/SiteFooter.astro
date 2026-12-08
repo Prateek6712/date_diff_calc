@@ -1,11 +1,14 @@
 ---
+import { COUNTRY_LIST } from "../data/countries";
+import { DATE_OFFSETS } from "../data/dateOffsets";
+
 const year = new Date().getFullYear();
 
 const CALCULATORS = [
   { label: "Date Difference", href: "/" },
-  { label: "Add / Subtract", href: "/add-subtract" },
-  { label: "Business Days", href: "/business-days" },
-  { label: "Holiday Countdowns", href: "/holidays" },
+  { label: "Add / Subtract", href: "/add-subtract/" },
+  { label: "Business Days", href: "/business-days/" },
+  { label: "Holiday Countdowns", href: "/holidays/" },
 ];
 
 const HOLIDAYS = [
@@ -47,9 +50,51 @@ const LINKS = [
 
       <div>
         <h2 class="text-[10px] font-mono uppercase tracking-wider text-mute mb-3">
-          Popular countdowns
+          Business days by country
         </h2>
         <ul class="space-y-2">
+          {
+            COUNTRY_LIST.map((country) => (
+              <li>
+                <a
+                  href={`/business-days/${country.businessSlug}/`}
+                  class="text-body hover:text-link transition-colors"
+                >
+                  {country.name} business days
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-[10px] font-mono uppercase tracking-wider text-mute mb-3">
+          Popular date offsets
+        </h2>
+        <ul class="space-y-2">
+          {
+            DATE_OFFSETS.map((preset) => (
+              <li>
+                <a
+                  href={`/add-subtract/${preset.slug}/`}
+                  class="text-body hover:text-link transition-colors"
+                >
+                  {preset.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-hairline/60">
+      <div>
+        <h2 class="text-[10px] font-mono uppercase tracking-wider text-mute mb-3">
+          Popular countdowns
+        </h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {
             HOLIDAYS.map((link) => (
               <li>
@@ -66,7 +111,7 @@ const LINKS = [
         <h2 class="text-[10px] font-mono uppercase tracking-wider text-mute mb-3">
           Site
         </h2>
-        <ul class="space-y-2">
+        <ul class="grid grid-cols-2 gap-2">
           {
             LINKS.map((link) => (
               <li>

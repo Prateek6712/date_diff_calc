@@ -1,0 +1,239 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import SiteHeader from "../../../components/SiteHeader.astro";
+import SiteFooter from "../../../components/SiteFooter.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import BusinessDaysCalculator from "../../../components/BusinessDaysCalculator.astro";
+import { COUNTRY_LIST } from "../../../data/countries";
+import { todayISO } from "../../../lib/dateMath";
+import { summarizeBusinessRange } from "../../../lib/rangeSummary";
+import type { CountryInfo } from "../../../lib/holidayTypes";
+
+export function getStaticPaths() {
+  return COUNTRY_LIST.map((country) => ({
+    params: { country: country.businessSlug },
+    props: { country },
+  }));
+}
+
+interface Props {
+  country: CountryInfo;
+}
+
+const { country } = Astro.props;
+
+const today = todayISO();
+const year = Number(today.slice(0, 4));
+const yearStart = `${year}-01-01`;
+const yearEnd = `${year}-12-31`;
+
+const yearStats = summarizeBusinessRange(country.code, yearStart, yearEnd, {
+  inclusiveEnd: true,
+  excludeHolidays: true,
+});
+const remainingStats = summarizeBusinessRange(country.code, today, yearEnd, {
+  inclusiveEnd: true,
+  excludeHolidays: true,
+});
+
+const observedText =
+  country.observedRule === "us-federal"
+    ? "A holiday that falls on Saturday is observed on the preceding Friday, and a Sunday holiday is observed on the following Monday."
+    : country.observedRule === "next-weekday"
+      ? "A weekend holiday is observed on the next available weekday, so offices close on a working day."
+      : "Public holidays are counted on their actual calendar date; no national weekend substitution rule is applied.";
+
+const FAQS = [
+  {
+    question: `How many business days are there in ${country.name} in ${year}?`,
+    answer: `There are ${yearStats.businessDays} business days in ${country.name} in ${year} after removing weekends and public holidays that fall on weekdays. The raw Monday-to-Friday total before holidays is ${yearStats.calendarDays - yearStats.weekendDays} days.`,
+  },
+  {
+    question: `Does the calculator exclude ${country.name} public holidays?`,
+    answer: `Yes. When the exclude holidays option is on, the ${year} ${country.name} public holidays are removed from the working-day count using their observed dates. You can turn the option off to count Monday to Friday only.`,
+  },
+  {
+    question: `How are weekend holidays observed in ${country.name}?`,
+    answer: observedText,
+  },
+  {
+    question: `What counts as a weekend in ${country.name}?`,
+    answer: `Saturday and Sunday are treated as the weekend by default for ${country.name}. You can untick either day, or add another non-working day, when your office or industry uses a different working week.`,
+  },
+  {
+    question: "Does the end date count as a business day?",
+    answer:
+      "Yes, by default both the start and end dates are counted when they are working days. Uncheck include end date to measure the interval between the two dates instead.",
+  },
+];
+---
+
+<Layout
+  title={`${country.name} Business Days Calculator – Working Days & Public Holidays`}
+  description={`Count business days in ${country.name} between two dates. Excludes weekends and ${country.name} public holidays using observed dates. See how many working days remain in ${year}.`}
+  keywords={[
+    `${country.name} business days calculator`,
+    `working days in ${country.name}`,
+    `${country.name} public holidays`,
+    "business day counter",
+  ]}
+  faqs={FAQS}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Business Days", url: "/business-days/" },
+    { name: `${country.name} Business Days`, url: `/business-days/${country.businessSlug}/` },
+  ]}
+  webApplication={{
+    name: `${country.name} Business Days Calculator`,
+    description: `Count working days in ${country.name} between two dates, excluding weekends and ${country.name} public holidays.`,
+    features: [
+      `${country.name} public holiday exclusion`,
+      "Weekend selection",
+      "Business days in the current year",
+      "Working days remaining this year",
+    ],
+  }}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader
+      active="business-days"
+      defaultCountry={country.code}
+      countryLinks={true}
+    />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Business Days", href: "/business-days/" },
+          { name: `${country.name} Business Days` },
+        ]}
+      />
+
+      <section class="mb-6">
+        <span class="mono-eyebrow text-mute block mb-2">
+          {country.flag} {country.name} working days
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+          {country.name} Business Days Calculator
+        </h1>
+        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+          Count business days in {country.name} between two dates. Weekends and
+          {country.name} public holidays are removed using their observed dates,
+          so the result matches the days the office is actually open.
+        </p>
+      </section>
+
+      <BusinessDaysCalculator country={country} />
+
+      <section class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4" aria-label={`${country.name} business day facts`}>
+        <div class="card">
+          <span class="text-[11px] font-mono text-mute uppercase block mb-1">Business days in {year}</span>
+          <div class="text-3xl font-bold text-ink font-display">{yearStats.businessDays}</div>
+          <span class="text-xs text-mute">After weekends and public holidays</span>
+        </div>
+        <div class="card">
+          <span class="text-[11px] font-mono text-mute uppercase block mb-1">Remaining in {year}</span>
+          <div class="text-3xl font-bold text-link font-display">{remainingStats.businessDays}</div>
+          <span class="text-xs text-mute">From today through 31 December</span>
+        </div>
+        <div class="card">
+          <span class="text-[11px] font-mono text-mute uppercase block mb-1">Public holidays in {year}</span>
+          <div class="text-3xl font-bold text-violet font-display">{yearStats.holidayDays}</div>
+          <span class="text-xs text-mute">On weekdays and excluded</span>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="country-how-to">
+        <div class="card">
+          <span class="mono-eyebrow text-mute block mb-2">Guide</span>
+          <h2 id="country-how-to" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-4">
+            How to Use the {country.name} Business Days Calculator
+          </h2>
+          <ol class="space-y-3 text-sm leading-relaxed text-body list-none">
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">1</span>
+              <span><strong class="text-ink font-semibold">Enter the start date.</strong> Today is filled in by default; change it to a contract, invoice or project start.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">2</span>
+              <span><strong class="text-ink font-semibold">Enter the end date.</strong> Use a quick range or pick the deadline you are counting towards.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">3</span>
+              <span><strong class="text-ink font-semibold">Confirm the weekend.</strong> Saturday and Sunday are excluded by default; adjust the ticks for a six-day working week.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">4</span>
+              <span><strong class="text-ink font-semibold">Keep {country.name} holidays excluded.</strong> {observedText}</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">5</span>
+              <span><strong class="text-ink font-semibold">Read the result.</strong> Business days, calendar days, weekend days and the excluded public holidays are listed together.</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="country-holidays">
+        <div class="card">
+          <h2 id="country-holidays" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-2">
+            {country.name} Public Holidays
+          </h2>
+          <p class="text-sm leading-relaxed text-body max-w-3xl mb-4">
+            The calculator uses the {country.name} holiday calendar, including
+            the observed date when a public holiday falls on a weekend. Open the
+            holiday pages to see the next date and the following five years.
+          </p>
+          <a
+            href={`/holidays/${country.slug}/`}
+            class="inline-flex items-center gap-1.5 text-sm text-link hover:text-link-deep underline underline-offset-2"
+          >
+            Browse {country.name} public holidays
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="country-siblings">
+        <div class="card">
+          <h2 id="country-siblings" class="text-lg font-bold text-ink tracking-tight font-display mb-3">
+            Business Days in Other Countries
+          </h2>
+          <ul class="flex flex-wrap gap-2">
+            {COUNTRY_LIST.filter((item) => item.code !== country.code).map((item) => (
+              <li>
+                <a
+                  href={`/business-days/${item.businessSlug}/`}
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-hairline bg-canvas hover:bg-hairline-soft text-xs text-body hover:text-ink transition-colors"
+                >
+                  <span aria-hidden="true">{item.flag}</span>
+                  {item.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="faq" aria-labelledby="country-faq">
+        <span class="mono-eyebrow text-mute block mb-2">FAQ</span>
+        <h2 id="country-faq" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-5">
+          {country.name} Business Days FAQ
+        </h2>
+        <dl class="divide-y divide-hairline">
+          {FAQS.map((faq) => (
+            <div class="py-4 first:pt-0 last:pb-0">
+              <dt>
+                <h3 class="font-semibold text-ink text-sm mb-1.5">{faq.question}</h3>
+              </dt>
+              <dd class="text-sm leading-relaxed text-body">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

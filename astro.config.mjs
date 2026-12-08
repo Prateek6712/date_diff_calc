@@ -8,8 +8,14 @@ export default defineConfig({
   site: 'https://onlinedayscalculator.com',
   integrations: [
     sitemap({
-      // Error pages should never appear in the sitemap.
-      filter: (page) => !/\/(404|500)\/?$/.test(page),
+      // Keep the sitemap to canonical, query-free HTML routes.
+      filter: (page) => {
+        const url = new URL(page);
+        if (url.search) return false;
+        if (/\/(404|500)\/?$/.test(url.pathname)) return false;
+        if (/\.xml$/.test(url.pathname)) return false;
+        return true;
+      },
       lastmod: new Date(),
       namespaces: {
         news: false,

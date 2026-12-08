@@ -3,9 +3,11 @@ interface Props {
   isStartDate?: boolean;
   label?: string;
   id?: string;
+  /** Server-rendered value so the initial HTML already contains real dates. */
+  value?: string;
 }
 
-const { isStartDate = true, label, id = isStartDate ? 'start' : 'end' } = Astro.props;
+const { isStartDate = true, label, id = isStartDate ? 'start' : 'end', value = '' } = Astro.props;
 ---
 
 <div class="date-picker-wrapper relative" data-picker-id={id}>
@@ -37,7 +39,11 @@ const { isStartDate = true, label, id = isStartDate ? 'start' : 'end' } = Astro.
     <input
       type="date"
       id={`${id}-date`}
+      value={value}
       class="text-input pr-10 cursor-pointer font-sans"
+      readonly
+      aria-haspopup="dialog"
+      aria-controls={`${id}-calendar-popover`}
     />
     <button
       type="button"
@@ -60,10 +66,10 @@ data-target={id}
     style="display: none;"
   >
     <!-- Calendar Header -->
-    <div class="flex items-center justify-between mb-3 pb-2 border-b border-hairline">
+    <div class="flex items-center justify-between gap-1 mb-3 pb-2 border-b border-hairline">
       <button
         type="button"
-        class="cal-prev-month p-1 rounded-sm hover:bg-hairline-soft text-body hover:text-ink transition-colors"
+        class="cal-prev-month p-1 rounded-sm hover:bg-hairline-soft text-body hover:text-ink transition-colors cursor-pointer"
         aria-label="Previous month"
         data-target={id}
       >
@@ -71,7 +77,20 @@ data-target={id}
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
-      <span class="cal-month-year text-xs font-semibold text-ink font-mono uppercase tracking-wide" data-target={id}></span>
+      <div class="flex items-center gap-0.5">
+        <button
+          type="button"
+          class="cal-month-btn px-1.5 py-1 rounded-sm text-[11px] font-semibold text-ink font-mono hover:bg-hairline-soft transition-colors cursor-pointer"
+          aria-label="Choose month"
+          aria-expanded="false"
+        ></button>
+        <button
+          type="button"
+          class="cal-year-btn px-1.5 py-1 rounded-sm text-[11px] font-semibold text-ink font-mono hover:bg-hairline-soft transition-colors cursor-pointer"
+          aria-label="Choose year"
+          aria-expanded="false"
+        ></button>
+      </div>
       <button
         type="button"
         class="cal-next-month p-1 rounded-sm hover:bg-hairline-soft text-body hover:text-ink transition-colors cursor-pointer"
@@ -84,20 +103,29 @@ data-target={id}
       </button>
     </div>
 
-    <!-- Weekday Headers -->
-    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-mute font-mono uppercase mb-1">
-      <div>Su</div>
-      <div>Mo</div>
-      <div>Tu</div>
-      <div>We</div>
-      <div>Th</div>
-      <div>Fr</div>
-      <div>Sa</div>
+    <!-- Day view -->
+    <div class="cal-days-view">
+      <!-- Weekday Headers -->
+      <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-mute font-mono uppercase mb-1">
+        <div>Su</div>
+        <div>Mo</div>
+        <div>Tu</div>
+        <div>We</div>
+        <div>Th</div>
+        <div>Fr</div>
+        <div>Sa</div>
+      </div>
+
+      <!-- Calendar Days Grid -->
+      <div class="cal-days-grid grid grid-cols-7 gap-1 text-center text-xs" data-target={id}>
+        <!-- Dynamically populated by JS -->
+      </div>
     </div>
 
-    <!-- Calendar Days Grid -->
-    <div class="cal-days-grid grid grid-cols-7 gap-1 text-center text-xs" data-target={id}>
-      <!-- Dynamically populated by JS -->
-    </div>
+    <!-- Month view (shown when the month label is clicked) -->
+    <div class="cal-month-grid hidden grid grid-cols-3 gap-1.5 text-center" data-target={id}></div>
+
+    <!-- Year view (shown when the year label is clicked) -->
+    <div class="cal-year-grid hidden grid grid-cols-3 gap-1.5 text-center" data-target={id}></div>
   </div>
 </div>

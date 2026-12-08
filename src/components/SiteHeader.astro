@@ -5,9 +5,13 @@ import Logo from "./Logo.astro";
 interface Props {
   /** Calculator tab to highlight, if any. */
   active?: "duration" | "add-subtract" | "business-days" | "holidays";
+  /** Country preselected in the header selector. */
+  defaultCountry?: string;
+  /** Make header country options link to the static business-days pages. */
+  countryLinks?: boolean;
 }
 
-const { active } = Astro.props;
+const { active, defaultCountry, countryLinks = false } = Astro.props;
 
 const TABS = [
   {
@@ -80,7 +84,7 @@ const TABS = [
 
     <!-- Right Controls: Country Selector & Theme Toggle -->
     <div class="flex items-center gap-2">
-      <CountrySelector />
+      <CountrySelector defaultCountry={defaultCountry} countryLinks={countryLinks} />
 
       <button
         id="theme-toggle-btn"

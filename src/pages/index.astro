@@ -3,6 +3,15 @@ import DatePicker from "../components/DatePicker.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import Layout from "../layouts/Layout.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import { addDays, formatDateShort, formatWeekdayShort, todayISO } from "../lib/dateMath";
+import { summarizeRange } from "../lib/rangeSummary";
+import { COUNTRIES } from "../data/countries";
+
+// Build-time defaults so the initial HTML contains real numbers rather than
+// placeholder zeros. The client script refreshes them with the visitor's date.
+const defaultStart = todayISO();
+const defaultEnd = addDays(defaultStart, 30);
+const defaults = summarizeRange(COUNTRIES.US.code, defaultStart, defaultEnd);
 
 
 const KEYWORDS = [
@@ -109,6 +118,17 @@ const FAQS = [
   faqs={FAQS}
   breadcrumbs={[{ name: "Home", url: "/" }]}
   imageAlt="Days Calculator – count days between two dates, business days and holiday countdowns"
+  webApplication={{
+    name: "Days Calculator",
+    description:
+      "Free days calculator for counting calendar days, business days, weekends and holidays between two dates.",
+    features: [
+      "Count calendar days between two dates",
+      "Business and working day count with public holidays excluded",
+      "Weekend, week, hour, minute and second breakdown",
+      "Holiday countdowns by country",
+    ],
+  }}
 >
   <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200 overflow-x-hidden">
     <!-- Top Navigation Bar -->
@@ -145,8 +165,8 @@ const FAQS = [
         <!-- Main Form Card -->
         <div class="card-elevated mb-6">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-            <DatePicker label="Start Date" isStartDate={true} id="start" />
-            <DatePicker label="End Date" isStartDate={false} id="end" />
+            <DatePicker label="Start Date" isStartDate={true} id="start" value={defaultStart} />
+            <DatePicker label="End Date" isStartDate={false} id="end" value={defaultEnd} />
           </div>
 
           <!-- Quick presets bar -->
@@ -290,7 +310,7 @@ const FAQS = [
                     id="res-total-days"
                     class="text-4xl sm:text-5xl font-extrabold text-ink tracking-tight font-display"
                   >
-                    0
+                    {defaults.totalDays}
                   </span>
                   <span class="text-xl sm:text-2xl font-medium text-body">
                     Calendar Days
@@ -300,13 +320,13 @@ const FAQS = [
                   id="res-natural-readable"
                   class="text-sm text-mute mt-1.5 font-medium"
                 >
-                  0 months, 0 days
+                  {defaults.breakdownText}
                 </p>
               </div>
 
               <div class="flex flex-col sm:flex-row md:items-end gap-2">
                 <div class="text-xs font-mono px-3 py-1.5 rounded-md bg-hairline-soft border border-hairline text-body text-left md:text-right">
-                  <span id="res-date-range-badge">Select dates above</span>
+                  <span id="res-date-range-badge">{defaults.rangeText}</span>
                 </div>
                 <button
                   id="copy-result-btn"
@@ -342,7 +362,7 @@ const FAQS = [
                   id="res-business-days"
                   class="text-2xl font-bold text-link font-display"
                 >
-                  0
+                  {defaults.businessDays}
                 </div>
                 <span class="text-[11px] text-mute">Working days</span>
               </div>
@@ -355,7 +375,7 @@ const FAQS = [
                   id="res-weekend-days"
                   class="text-2xl font-bold text-ink font-display"
                 >
-                  0
+                  {defaults.weekendDays}
                 </div>
                 <span class="text-[11px] text-mute">Sat & Sun</span>
               </div>
@@ -368,7 +388,7 @@ const FAQS = [
                   id="res-weeks-breakdown"
                   class="text-2xl font-bold text-ink font-display"
                 >
-                  0w 0d
+                  {defaults.weeks}w {defaults.remainder}d
                 </div>
                 <span class="text-[11px] text-mute">Weeks & Days</span>
               </div>
@@ -384,7 +404,7 @@ const FAQS = [
                   id="res-holidays-count"
                   class="text-2xl font-bold text-violet font-display"
                 >
-                  0
+                  {defaults.holidays.length}
                 </div>
                 <span
                   id="res-holidays-card-subtitle"
@@ -404,19 +424,19 @@ const FAQS = [
                 <div class="p-2.5 bg-hairline-soft/60 rounded border border-hairline/40">
                   <span class="text-mute block text-[11px]">Hours</span>
                   <span id="res-hours" class="font-semibold text-ink text-sm">
-                    0 hrs
+                    {defaults.hours} hrs
                   </span>
                 </div>
                 <div class="p-2.5 bg-hairline-soft/60 rounded border border-hairline/40">
                   <span class="text-mute block text-[11px]">Minutes</span>
                   <span id="res-minutes" class="font-semibold text-ink text-sm">
-                    0 mins
+                    {defaults.minutes} mins
                   </span>
                 </div>
                 <div class="p-2.5 bg-hairline-soft/60 rounded border border-hairline/40">
                   <span class="text-mute block text-[11px]">Seconds</span>
                   <span id="res-seconds" class="font-semibold text-ink text-sm">
-                    0 secs
+                    {defaults.seconds} secs
                   </span>
                 </div>
                 <div class="p-2.5 bg-hairline-soft/60 rounded border border-hairline/40">
@@ -427,7 +447,7 @@ const FAQS = [
                     id="res-year-percent"
                     class="font-semibold text-ink text-sm"
                   >
-                    0.0%
+                    {defaults.percent.toFixed(1)}%
                   </span>
                 </div>
               </div>
@@ -435,18 +455,35 @@ const FAQS = [
           </div>
 
           <!-- Holidays in this range -->
-          <div id="holiday-section" class="card mt-6" style="display: none;">
+          <div id="holiday-section" class="card mt-6" style={defaults.holidays.length ? undefined : 'display: none;'}>
             <div class="flex items-center justify-between pb-4 mb-4 border-b border-hairline">
               <div>
                 <h3 class="text-base font-semibold text-ink flex items-center gap-2">
                   <span>Federal &amp; National Holidays</span>
                   <span id="holiday-country-badge" class="text-xs px-2 py-0.5 rounded-full bg-hairline text-mute font-mono font-normal">US</span>
                 </h3>
-                <p id="holiday-country-subtitle" class="text-xs text-mute mt-0.5">National holidays falling within the selected date range</p>
+                <p id="holiday-country-subtitle" class="text-xs text-mute mt-0.5">United States national holidays falling within the selected date range</p>
               </div>
-              <span id="holiday-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-link/10 text-link font-medium font-mono">0 holidays</span>
+              <span id="holiday-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-link/10 text-link font-medium font-mono">{defaults.holidays.length} holiday{defaults.holidays.length === 1 ? "" : "s"}</span>
             </div>
-            <div id="holiday-list-container" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            <div id="holiday-list-container" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+              {defaults.holidays.length === 0 ? (
+                <div class="text-center py-5 text-xs text-mute italic">No United States holidays fall within this date range.</div>
+              ) : (
+                defaults.holidays.map((holiday) => (
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 p-3 rounded-md bg-canvas border border-hairline/80">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                      <span class="w-2 h-2 rounded-full bg-link shrink-0" />
+                      <span class="text-sm font-medium text-ink">{holiday.name}</span>
+                      {holiday.localName && <span class="text-xs text-mute italic">({holiday.localName})</span>}
+                      <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-hairline-soft text-mute">{holiday.type}</span>
+                      {holiday.observed && <span class="text-[11px] text-violet font-medium">observed {formatDateShort(holiday.observed)}</span>}
+                    </div>
+                    <span class="text-xs text-mute font-mono sm:text-right">{formatWeekdayShort(holiday.actual)}, {formatDateShort(holiday.actual)}</span>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </section>
       </div>
@@ -852,14 +889,15 @@ const FAQS = [
     todayISO,
   } from "../lib/dateMath";
   import { effectiveDate, getOccurrencesForYears } from "../lib/holidayEngine";
-  import { COUNTRIES, COUNTRY_BY_SLUG } from "../data/countries";
+  import { COUNTRIES, resolveCountryParam } from "../data/countries";
 
   type CountryInfo = (typeof COUNTRIES)[keyof typeof COUNTRIES];
 
   function resolveCountry(): CountryInfo {
     try {
       const urlCountry = new URLSearchParams(window.location.search).get("country");
-      if (urlCountry && COUNTRY_BY_SLUG[urlCountry]) return COUNTRY_BY_SLUG[urlCountry];
+      const matched = resolveCountryParam(urlCountry);
+      if (matched) return matched;
       const stored = localStorage.getItem("selected_country");
       if (stored && COUNTRIES[stored as keyof typeof COUNTRIES]) {
         return COUNTRIES[stored as keyof typeof COUNTRIES];
@@ -889,6 +927,19 @@ const FAQS = [
     const holidayListContainer = document.getElementById("holiday-list-container");
 
     let country = resolveCountry();
+    // Query parameters are only written after real user interaction. The first
+    // render keeps the clean URL that the canonical tag points at.
+    let syncUrlEnabled = false;
+
+    ["pointerdown", "keydown", "input", "change"].forEach((type) =>
+      document.addEventListener(
+        type,
+        () => {
+          syncUrlEnabled = true;
+        },
+        true,
+      ),
+    );
 
     function countryParam() {
       return country.slug;
@@ -958,7 +1009,7 @@ const FAQS = [
       const end = endInput.value;
       if (!isISODate(start) || !isISODate(end)) return;
 
-      syncUrl();
+      if (syncUrlEnabled) syncUrl();
       syncCountryLabel();
 
       const reversed = compareISODate(start, end) > 0;
@@ -1052,16 +1103,77 @@ const FAQS = [
       const popover = document.getElementById(`${targetId}-calendar-popover`) as HTMLElement | null;
       const prevBtn = wrapper.querySelector(".cal-prev-month");
       const nextBtn = wrapper.querySelector(".cal-next-month");
-      const monthYearLabel = wrapper.querySelector(".cal-month-year");
+      const monthBtn = wrapper.querySelector(".cal-month-btn");
+      const yearBtn = wrapper.querySelector(".cal-year-btn");
+      const daysView = wrapper.querySelector(".cal-days-view");
+      const monthGrid = wrapper.querySelector(".cal-month-grid");
+      const yearGrid = wrapper.querySelector(".cal-year-grid");
       const daysGrid = wrapper.querySelector(".cal-days-grid");
       const quickBtns = wrapper.querySelectorAll(".quick-date-btn");
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const YEAR_PAGE_SIZE = 12;
       let currentCalDate = new Date();
+      let calMode: "days" | "months" | "years" = "days";
 
-      function renderCal(date: Date) {
-        const year = date.getFullYear();
-        const month = date.getMonth();
-        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        if (monthYearLabel) monthYearLabel.textContent = `${monthNames[month]} ${year}`;
+      function setCalMode(mode: "days" | "months" | "years") {
+        calMode = mode;
+        daysView?.classList.toggle("hidden", mode !== "days");
+        monthGrid?.classList.toggle("hidden", mode !== "months");
+        yearGrid?.classList.toggle("hidden", mode !== "years");
+        monthBtn?.setAttribute("aria-expanded", mode === "months" ? "true" : "false");
+        yearBtn?.setAttribute("aria-expanded", mode === "years" ? "true" : "false");
+        const prevLabel = mode === "years" ? "Previous years" : mode === "months" ? "Previous year" : "Previous month";
+        const nextLabel = mode === "years" ? "Next years" : mode === "months" ? "Next year" : "Next month";
+        prevBtn?.setAttribute("aria-label", prevLabel);
+        nextBtn?.setAttribute("aria-label", nextLabel);
+      }
+
+      function renderMonthGrid() {
+        if (!monthGrid) return;
+        const year = currentCalDate.getFullYear();
+        const activeMonth = currentCalDate.getMonth();
+        monthGrid.innerHTML = "";
+        monthNames.forEach((name, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = name;
+          btn.className =
+            "py-2 px-1 text-center rounded text-[11px] font-medium transition-colors cursor-pointer " +
+            (index === activeMonth ? "bg-link text-white font-bold" : "text-ink hover:bg-hairline-soft");
+          btn.addEventListener("click", () => {
+            currentCalDate = new Date(year, index, 1);
+            setCalMode("days");
+            renderCal();
+          });
+          monthGrid.appendChild(btn);
+        });
+      }
+
+      function renderYearGrid() {
+        if (!yearGrid) return;
+        const activeYear = currentCalDate.getFullYear();
+        // Center the active year in the 12-year page.
+        const pageStart = activeYear - Math.floor(YEAR_PAGE_SIZE / 2);
+        yearGrid.innerHTML = "";
+        for (let year = pageStart; year < pageStart + YEAR_PAGE_SIZE; year++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = String(year);
+          btn.className =
+            "py-2 px-1 text-center rounded text-[11px] font-medium transition-colors cursor-pointer " +
+            (year === activeYear ? "bg-link text-white font-bold" : "text-ink hover:bg-hairline-soft");
+          btn.addEventListener("click", () => {
+            currentCalDate = new Date(year, currentCalDate.getMonth(), 1);
+            setCalMode("months");
+            renderCal();
+          });
+          yearGrid.appendChild(btn);
+        }
+      }
+
+      function renderDays() {
+        const year = currentCalDate.getFullYear();
+        const month = currentCalDate.getMonth();
         if (!daysGrid) return;
         daysGrid.innerHTML = "";
         const firstDayIdx = new Date(year, month, 1).getDay();
@@ -1087,18 +1199,35 @@ const FAQS = [
           btn.className = cls;
           btn.addEventListener("click", () => {
             if (input) input.value = dayStr;
-            if (popover) {
-              popover.classList.add("hidden");
-              popover.style.display = "none";
-            }
+            closeCal();
+            input?.focus();
             calculate();
           });
           daysGrid.appendChild(btn);
         }
       }
 
-      toggleBtn?.addEventListener("click", (event) => {
-        event.stopPropagation();
+      function renderCal() {
+        const year = currentCalDate.getFullYear();
+        const month = currentCalDate.getMonth();
+        if (monthBtn) monthBtn.textContent = monthNames[month];
+        if (yearBtn) yearBtn.textContent = String(year);
+        if (calMode === "months") {
+          renderMonthGrid();
+          return;
+        }
+        if (calMode === "years") {
+          renderYearGrid();
+          return;
+        }
+        renderDays();
+      }
+
+      function isCalOpen() {
+        return !!popover && popover.style.display !== "none" && !popover.classList.contains("hidden");
+      }
+
+      function openCal() {
         if (!popover) return;
         document.querySelectorAll(".calendar-popover").forEach((other) => {
           if (other !== popover) {
@@ -1106,27 +1235,86 @@ const FAQS = [
             (other as HTMLElement).style.display = "none";
           }
         });
-        const hidden = popover.classList.contains("hidden") || popover.style.display === "none";
-        if (hidden) {
-          popover.classList.remove("hidden");
-          popover.style.display = "block";
-          currentCalDate = input?.value ? new Date(`${input.value}T00:00:00`) : new Date();
-          renderCal(currentCalDate);
-        } else {
-          popover.classList.add("hidden");
-          popover.style.display = "none";
+        popover.classList.remove("hidden");
+        popover.style.display = "block";
+        const base = input?.value ? new Date(`${input.value}T00:00:00`) : new Date();
+        // Normalize to the first of the month so month navigation never skips
+        // a month (e.g. Jan 31 -> Feb 31 would roll over into March).
+        currentCalDate = new Date(base.getFullYear(), base.getMonth(), 1);
+        setCalMode("days");
+        renderCal();
+        toggleBtn?.setAttribute("aria-expanded", "true");
+        input?.setAttribute("aria-expanded", "true");
+      }
+
+      function closeCal() {
+        if (!popover) return;
+        popover.classList.add("hidden");
+        popover.style.display = "none";
+        toggleBtn?.setAttribute("aria-expanded", "false");
+        input?.setAttribute("aria-expanded", "false");
+        setCalMode("days");
+      }
+
+      toggleBtn?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (isCalOpen()) closeCal();
+        else openCal();
+      });
+
+      // Clicking anywhere on the date box opens the calendar instead of the
+      // native browser picker (the input is read-only for this reason).
+      input?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openCal();
+      });
+      input?.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeCal();
+      });
+      popover?.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (calMode !== "days") {
+            setCalMode("days");
+            renderCal();
+          } else {
+            closeCal();
+            input?.focus();
+          }
         }
+      });
+
+      monthBtn?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setCalMode(calMode === "months" ? "days" : "months");
+        renderCal();
+      });
+      yearBtn?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setCalMode(calMode === "years" ? "days" : "years");
+        renderCal();
       });
 
       prevBtn?.addEventListener("click", (event) => {
         event.stopPropagation();
-        currentCalDate.setMonth(currentCalDate.getMonth() - 1);
-        renderCal(currentCalDate);
+        if (calMode === "years") {
+          currentCalDate = new Date(currentCalDate.getFullYear() - YEAR_PAGE_SIZE, currentCalDate.getMonth(), 1);
+        } else if (calMode === "months") {
+          currentCalDate = new Date(currentCalDate.getFullYear() - 1, currentCalDate.getMonth(), 1);
+        } else {
+          currentCalDate = new Date(currentCalDate.getFullYear(), currentCalDate.getMonth() - 1, 1);
+        }
+        renderCal();
       });
       nextBtn?.addEventListener("click", (event) => {
         event.stopPropagation();
-        currentCalDate.setMonth(currentCalDate.getMonth() + 1);
-        renderCal(currentCalDate);
+        if (calMode === "years") {
+          currentCalDate = new Date(currentCalDate.getFullYear() + YEAR_PAGE_SIZE, currentCalDate.getMonth(), 1);
+        } else if (calMode === "months") {
+          currentCalDate = new Date(currentCalDate.getFullYear() + 1, currentCalDate.getMonth(), 1);
+        } else {
+          currentCalDate = new Date(currentCalDate.getFullYear(), currentCalDate.getMonth() + 1, 1);
+        }
+        renderCal();
       });
       quickBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1146,6 +1334,9 @@ const FAQS = [
         document.querySelectorAll(".calendar-popover").forEach((popover) => {
           popover.classList.add("hidden");
           (popover as HTMLElement).style.display = "none";
+        });
+        document.querySelectorAll(".date-picker-wrapper [aria-expanded='true']").forEach((el) => {
+          el.setAttribute("aria-expanded", "false");
         });
       }
     });
@@ -1211,7 +1402,10 @@ const FAQS = [
     window.addEventListener("popstate", () => {
       country = resolveCountry();
       readUrl();
+      const previous = syncUrlEnabled;
+      syncUrlEnabled = false;
       calculate();
+      syncUrlEnabled = previous;
     });
 
     syncCountryLabel();

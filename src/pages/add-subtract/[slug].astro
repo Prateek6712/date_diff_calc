@@ -1,0 +1,200 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import AddSubtractCalculator from "../../components/AddSubtractCalculator.astro";
+import { DATE_OFFSETS } from "../../data/dateOffsets";
+import type { DateOffsetPreset } from "../../data/dateOffsets";
+import {
+  dayOfYear,
+  daysInYear,
+  formatDateLong,
+  formatWeekday,
+  isoWeekNumber,
+  shiftCalendarDate,
+  todayISO,
+} from "../../lib/dateMath";
+
+export function getStaticPaths() {
+  return DATE_OFFSETS.map((preset) => ({
+    params: { slug: preset.slug },
+    props: { preset },
+  }));
+}
+
+interface Props {
+  preset: DateOffsetPreset;
+}
+
+const { preset } = Astro.props;
+
+const today = todayISO();
+const sign = preset.operation === "add" ? 1 : -1;
+const resultDate = shiftCalendarDate(today, { days: preset.amount * sign });
+const weekday = formatWeekday(resultDate);
+const longDate = formatDateLong(resultDate);
+const doy = dayOfYear(resultDate);
+const yearLength = daysInYear(Number(resultDate.slice(0, 4)));
+const week = isoWeekNumber(resultDate);
+const weeks = Math.floor(preset.amount / 7);
+const remainder = preset.amount % 7;
+
+const isAdd = preset.operation === "add";
+const directionWord = isAdd ? "from today" : "ago";
+const heading = isAdd
+  ? `${preset.amount} Days From Today`
+  : `${preset.amount} Days Ago`;
+const relativePhrase = isAdd
+  ? `${preset.amount} days after today`
+  : `${preset.amount} days before today`;
+
+const FAQS = [
+  {
+    question: `What is the date ${preset.amount} days ${directionWord}?`,
+    answer: `At the time this page was generated, ${preset.amount} days ${directionWord} is ${longDate}. Open the calculator above to recalculate from the current date in your own timezone.`,
+  },
+  {
+    question: `What day of the week is ${preset.amount} days ${directionWord}?`,
+    answer: `The date ${preset.amount} days ${directionWord} falls on a ${weekday}.`,
+  },
+  {
+    question: `How many weeks is ${preset.amount} days?`,
+    answer: `${preset.amount} days is ${weeks} full ${weeks === 1 ? "week" : "weeks"}${remainder > 0 ? ` and ${remainder} ${remainder === 1 ? "day" : "days"}` : ""}.`,
+  },
+  {
+    question: `How many months is ${preset.amount} days?`,
+    answer: `${preset.amount} days is roughly ${(preset.amount / 30.44).toFixed(1)} months on average. The exact calendar date can differ by a day or two because months have 28 to 31 days, which is why the calculator shifts by days rather than by a rounded month.`,
+  },
+  {
+    question: `Does the ${preset.amount}-day count include today?`,
+    answer: `No. The result is ${relativePhrase}, so today is day zero. Tick the include-end option on the business-days calculator if you need both the start and end dates counted.`,
+  },
+];
+---
+
+<Layout
+  title={preset.title}
+  description={preset.description}
+  keywords={[
+    `${preset.amount} days ${directionWord}`,
+    `what date is ${preset.amount} days ${directionWord}`,
+    "date calculator",
+    "add days to a date",
+  ]}
+  faqs={FAQS}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Add / Subtract", url: "/add-subtract/" },
+    { name: heading, url: `/add-subtract/${preset.slug}/` },
+  ]}
+  webApplication={{
+    name: `${heading} Calculator`,
+    description: `Find the exact date ${preset.amount} days ${directionWord}, then adjust the offset, operation, business-day mode and country.`,
+    features: [
+      `Show the date ${preset.amount} days ${directionWord}`,
+      "Weekday, day of year and ISO week",
+      "Business-day mode with public holidays",
+      "Any other day, week, month or year offset",
+    ],
+  }}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="add-subtract" />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Add / Subtract", href: "/add-subtract/" },
+          { name: heading },
+        ]}
+      />
+
+      <section class="mb-6">
+        <span class="mono-eyebrow text-mute block mb-2">Date offset</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+          {heading}
+        </h1>
+        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+          {preset.intro} At the time this page was generated, the result is{" "}
+          <strong class="text-ink font-semibold">{longDate}</strong>, a {weekday}.
+        </p>
+      </section>
+
+      <AddSubtractCalculator
+        amount={preset.amount}
+        operation={preset.operation}
+        presetLabel={preset.shortLabel}
+      />
+
+      <section class="mt-10" aria-labelledby="offset-details">
+        <div class="card">
+          <span class="mono-eyebrow text-mute block mb-2">Result details</span>
+          <h2 id="offset-details" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-4">
+            What Date Is {preset.amount} Days {isAdd ? "From Today" : "Ago"}?
+          </h2>
+          <div class="max-w-3xl space-y-4 text-sm leading-relaxed text-body">
+            <p>
+              Counting {relativePhrase} gives{" "}
+              <strong class="text-ink font-semibold">{longDate}</strong>. That is a{" "}
+              {weekday}, day {doy} of {yearLength} in the year, in ISO week {week}.
+            </p>
+            <p>
+              {isAdd
+                ? `To find this date by hand, add ${preset.amount} calendar days to today. Because months have different lengths, the month changes as you cross a boundary, so a ${preset.amount}-day offset is not always the same as adding a fixed number of months.`
+                : `To find this date by hand, subtract ${preset.amount} calendar days from today. Because months have different lengths, the month changes as you cross a boundary, so a ${preset.amount}-day offset is not always the same as subtracting a fixed number of months.`}
+            </p>
+            <p>
+              Need the same offset in working days instead? Open the{" "}
+              <a href="/business-days/" class="text-link hover:text-link-deep underline underline-offset-2">
+                business days calculator
+              </a>{" "}
+              and keep the exclude holidays option on so weekends and public
+              holidays are skipped.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="other-offsets">
+        <div class="card">
+          <h2 id="other-offsets" class="text-lg font-bold text-ink tracking-tight font-display mb-3">
+            Other Date Offsets
+          </h2>
+          <ul class="flex flex-wrap gap-2">
+            {DATE_OFFSETS.filter((item) => item.slug !== preset.slug).map((item) => (
+              <li>
+                <a
+                  href={`/add-subtract/${item.slug}/`}
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-hairline bg-canvas hover:bg-hairline-soft text-xs text-body hover:text-ink transition-colors"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="faq" aria-labelledby="offset-faq">
+        <span class="mono-eyebrow text-mute block mb-2">FAQ</span>
+        <h2 id="offset-faq" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-5">
+          {preset.amount} Days {isAdd ? "From Today" : "Ago"} FAQ
+        </h2>
+        <dl class="divide-y divide-hairline">
+          {FAQS.map((faq) => (
+            <div class="py-4 first:pt-0 last:pb-0">
+              <dt>
+                <h3 class="font-semibold text-ink text-sm mb-1.5">{faq.question}</h3>
+              </dt>
+              <dd class="text-sm leading-relaxed text-body">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

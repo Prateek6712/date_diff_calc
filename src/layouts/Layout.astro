@@ -15,6 +15,12 @@ interface Props {
   keywords?: string[];
   faqs?: { question: string; answer: string }[];
   breadcrumbs?: { name: string; url: string }[];
+  /** Emit a page-specific WebApplication entity. Omit on non-calculator pages. */
+  webApplication?: {
+    name: string;
+    description: string;
+    features?: string[];
+  };
 }
 
 const SITE_URL = 'https://onlinedayscalculator.com';
@@ -31,15 +37,19 @@ const {
   keywords = [],
   faqs = [],
   breadcrumbs = [],
+  webApplication,
 } = Astro.props;
 
 // Canonical is derived from the current route so every page points at itself.
+// Only the pathname is kept: query params such as ?start=, ?end=, ?date=,
+// ?operation= and ?country= must never appear in the canonical, Open Graph URL
+// or structured data.
 const pathname = Astro.url?.pathname || '/';
-const canonicalURL = canonical
-  ? new URL(canonical, SITE_URL).href
-  : new URL(pathname, SITE_URL).href;
+const requestedPath = canonical ? new URL(canonical, SITE_URL).pathname : pathname;
+const cleanPath = requestedPath === '' ? '/' : requestedPath;
+const canonicalURL = new URL(cleanPath, SITE_URL).href;
 const imageURL = new URL(image, SITE_URL).href;
-const isHome = pathname === '/' || pathname === '';
+const isHome = cleanPath === '/' || cleanPath === '';
 
 const pageTitle = isHome ? title : `${title} | ${SITE_NAME}`;
 ---
@@ -117,7 +127,13 @@ const pageTitle = isHome ? title : `${title} | ${SITE_NAME}`;
     </script>
   </head>
   <body class="bg-canvas text-ink antialiased min-h-screen">
-    <JsonLd siteUrl={SITE_URL} faqs={faqs} breadcrumbs={breadcrumbs} />
+    <JsonLd
+      siteUrl={SITE_URL}
+      pagePath={cleanPath}
+      faqs={faqs}
+      breadcrumbs={breadcrumbs}
+      webApplication={webApplication}
+    />
     <slot />
   </body>
 </html>
