@@ -27,3 +27,9 @@ pnpm-debug.log*
 .idea/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# audit report
+onlinedayscalculator.com-audit/
+
+# skill folder
+skills/
