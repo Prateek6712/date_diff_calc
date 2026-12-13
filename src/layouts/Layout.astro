@@ -51,7 +51,20 @@ const canonicalURL = new URL(cleanPath, SITE_URL).href;
 const imageURL = new URL(image, SITE_URL).href;
 const isHome = cleanPath === '/' || cleanPath === '';
 
-const pageTitle = isHome ? title : `${title} | ${SITE_NAME}`;
+const BRAND = ` | ${SITE_NAME}`;
+const rawTitle = isHome
+  ? title
+  : title.length + BRAND.length <= 60
+    ? `${title}${BRAND}`
+    : title;
+const pageTitle =
+  rawTitle.length <= 60
+    ? rawTitle
+    : rawTitle.slice(0, 57).replace(/\s+\S*$/, '') + '…';
+const metaDescription =
+  description.length <= 160
+    ? description
+    : description.slice(0, 157).replace(/\s+\S*$/, '') + '…';
 ---
 
 <!doctype html>
@@ -69,7 +82,7 @@ const pageTitle = isHome ? title : `${title} | ${SITE_NAME}`;
 
     <!-- Primary meta -->
     <title>{pageTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     <meta name="author" content={SITE_NAME} />
     <meta name="application-name" content={SITE_NAME} />
@@ -90,7 +103,7 @@ const pageTitle = isHome ? title : `${title} | ${SITE_NAME}`;
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:image" content={imageURL} />
     <meta property="og:image:secure_url" content={imageURL} />
     <meta property="og:image:type" content="image/png" />
@@ -101,7 +114,7 @@ const pageTitle = isHome ? title : `${title} | ${SITE_NAME}`;
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={imageURL} />
     <meta name="twitter:image:alt" content={imageAlt} />
     <meta name="twitter:url" content={canonicalURL} />

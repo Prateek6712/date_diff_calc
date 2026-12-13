@@ -42,6 +42,7 @@ type RuleOptions = Partial<
   Pick<
     HolidayRuleDefinition,
     | "slug"
+    | "shortName"
     | "localName"
     | "type"
     | "observed"
@@ -86,6 +87,7 @@ const US: HolidayRuleDefinition[] = [
   h("US", "memorial-day", "Memorial Day", nth(5, 1, -1), { type: "Federal" }),
   h("US", "juneteenth", "Juneteenth National Independence Day", fixed(6, 19), {
     type: "Federal",
+    shortName: "Juneteenth",
     aliases: ["juneteenth national independence day", "freedom day"],
   }),
   h("US", "independence-day", "Independence Day", fixed(7, 4), {
@@ -169,6 +171,7 @@ const CA: HolidayRuleDefinition[] = [
   }),
   h("CA", "truth-and-reconciliation", "National Day for Truth and Reconciliation", fixed(9, 30), {
     type: "Federal",
+    shortName: "Truth and Reconciliation",
   }),
   h("CA", "thanksgiving", "Thanksgiving Day", nth(10, 1, 2), {
     type: "Statutory",
@@ -413,6 +416,7 @@ const IT: HolidayRuleDefinition[] = [
 const IN: HolidayRuleDefinition[] = [
   h("IN", "republic-day", "Republic Day", fixed(1, 26), {
     type: "National",
+    contentId: "republic-day-in",
     observed: false,
   }),
   h("IN", "maha-shivratri", "Maha Shivratri", explicit({

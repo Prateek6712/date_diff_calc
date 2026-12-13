@@ -4,6 +4,13 @@ export type CountryCode = "US" | "FR" | "IT" | "IN" | "GB" | "DE" | "CA" | "AU";
 
 export type ObservedRule = "us-federal" | "next-weekday" | "none";
 
+export interface CountryBusinessGuide {
+  heading: string;
+  intro: string;
+  rules: string;
+  scheduleNote: string;
+}
+
 export interface CountryInfo {
   code: CountryCode;
   /** Slug used by the holiday pages (/holidays/[slug]/). */
@@ -11,10 +18,15 @@ export interface CountryInfo {
   /** Human-friendly slug used by the business-days pages (/business-days/[slug]/). */
   businessSlug: string;
   name: string;
+  /** Short label used in tight SEO titles (e.g. "US", "UK", "Australia"). */
+  shortName: string;
   flag: string;
   flagUrl: string;
   adjective: string;
   observedRule: ObservedRule;
+  businessSeoTitle: string;
+  businessSeoDescription: (year: number) => string;
+  businessGuide: CountryBusinessGuide;
 }
 
 export type HolidayRule =
@@ -31,6 +43,8 @@ export interface HolidayRuleDefinition {
   slug: string;
   country: CountryCode;
   name: string;
+  /** Optional concise name for SEO titles under 60 characters. */
+  shortName?: string;
   localName?: string;
   type: string;
   rule: HolidayRule;
@@ -47,6 +61,7 @@ export interface HolidayContent {
   summary: string;
   about: string;
   history?: string;
+  observance?: string;
   planning?: string;
 }
 

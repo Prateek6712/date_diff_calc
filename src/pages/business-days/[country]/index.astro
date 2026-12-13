@@ -5,7 +5,8 @@ import SiteFooter from "../../../components/SiteFooter.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import BusinessDaysCalculator from "../../../components/BusinessDaysCalculator.astro";
 import { COUNTRY_LIST } from "../../../data/countries";
-import { todayISO } from "../../../lib/dateMath";
+import { formatDateShort, formatWeekdayShort, todayISO } from "../../../lib/dateMath";
+import { getOccurrencesForCountry } from "../../../lib/holidayEngine";
 import { summarizeBusinessRange } from "../../../lib/rangeSummary";
 import type { CountryInfo } from "../../../lib/holidayTypes";
 
@@ -35,6 +36,7 @@ const remainingStats = summarizeBusinessRange(country.code, today, yearEnd, {
   inclusiveEnd: true,
   excludeHolidays: true,
 });
+const yearHolidays = getOccurrencesForCountry(country.code, year);
 
 const observedText =
   country.observedRule === "us-federal"
@@ -69,8 +71,8 @@ const FAQS = [
 ---
 
 <Layout
-  title={`${country.name} Business Days Calculator – Working Days & Public Holidays`}
-  description={`Count business days in ${country.name} between two dates. Excludes weekends and ${country.name} public holidays using observed dates. See how many working days remain in ${year}.`}
+  title={country.businessSeoTitle}
+  description={country.businessSeoDescription(year)}
   keywords={[
     `${country.name} business days calculator`,
     `working days in ${country.name}`,
@@ -144,6 +146,20 @@ const FAQS = [
         </div>
       </section>
 
+      <section class="mt-6" aria-labelledby="country-rules">
+        <div class="card">
+          <span class="mono-eyebrow text-mute block mb-2">{country.adjective} Rules</span>
+          <h2 id="country-rules" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-3">
+            {country.businessGuide.heading}
+          </h2>
+          <div class="space-y-3 text-sm leading-relaxed text-body max-w-3xl">
+            <p>{country.businessGuide.intro}</p>
+            <p>{country.businessGuide.rules}</p>
+            <p>{country.businessGuide.scheduleNote}</p>
+          </div>
+        </div>
+      </section>
+
       <section class="mt-6" aria-labelledby="country-how-to">
         <div class="card">
           <span class="mono-eyebrow text-mute block mb-2">Guide</span>
@@ -178,18 +194,59 @@ const FAQS = [
       <section class="mt-6" aria-labelledby="country-holidays">
         <div class="card">
           <h2 id="country-holidays" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-2">
-            {country.name} Public Holidays
+            {country.name} Public Holidays in {year}
           </h2>
           <p class="text-sm leading-relaxed text-body max-w-3xl mb-4">
-            The calculator uses the {country.name} holiday calendar, including
-            the observed date when a public holiday falls on a weekend. Open the
-            holiday pages to see the next date and the following five years.
+            The {country.shortName} business-day count excludes the {yearHolidays.length} {country.adjective.toLowerCase()} holidays listed below (using the observed weekday when a holiday falls on a weekend).
           </p>
+          {yearHolidays.length > 0 && (
+            <div class="overflow-x-auto mb-4">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="text-left text-[10px] font-mono uppercase tracking-wider text-mute border-b border-hairline">
+                    <th class="py-2 pr-3 font-medium">Holiday</th>
+                    <th class="py-2 pr-3 font-medium">Date</th>
+                    <th class="py-2 pr-3 font-medium">Weekday</th>
+                    <th class="py-2 font-medium text-right">Observed</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline/70">
+                  {yearHolidays.map((item) => (
+                    <tr class="text-body">
+                      <td class="py-2 pr-3 font-medium text-ink">
+                        <a
+                          href={`/holidays/${country.slug}/${item.definition.slug}/`}
+                          class="hover:text-link transition-colors"
+                        >
+                          {item.definition.name}
+                        </a>
+                      </td>
+                      <td class="py-2 pr-3 text-xs font-mono">
+                        {formatDateShort(item.date)}
+                      </td>
+                      <td class="py-2 pr-3 text-xs">
+                        {formatWeekdayShort(item.date)}
+                      </td>
+                      <td class="py-2 text-right text-xs font-mono">
+                        {item.observedDate ? (
+                          <span class="text-violet">
+                            {formatDateShort(item.observedDate)}
+                          </span>
+                        ) : (
+                          <span class="text-faint">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <a
             href={`/holidays/${country.slug}/`}
             class="inline-flex items-center gap-1.5 text-sm text-link hover:text-link-deep underline underline-offset-2"
           >
-            Browse {country.name} public holidays
+            Browse full {country.name} holiday calendar
             <span aria-hidden="true">→</span>
           </a>
         </div>

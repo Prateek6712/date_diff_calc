@@ -49,9 +49,17 @@ const offsetHref =
     ? `/add-subtract/${offsetSlug}/`
     : "/add-subtract/";
 const headlineYear = next?.year ?? Number(today.slice(0, 4));
+const shortTitleName = rule.shortName ?? rule.name;
+const seoTitle = next
+  ? `Days Until ${shortTitleName} ${next.year} (${country.shortName})`
+  : `Days Until ${shortTitleName} (${country.shortName})`;
 const pageTitle = next
   ? `How Many Days Until ${rule.name} ${next.year}?`
   : `How Many Days Until ${rule.name}?`;
+const seoDescription =
+  content.summary.length <= 112
+    ? `${content.summary} Live countdown and the next five years of dates.`
+    : content.summary;
 
 const related = getRulesForCountry(country.code)
   .filter((item) => item.id !== rule.id)
@@ -127,8 +135,8 @@ const eventSchema = next
 ---
 
 <Layout
-  title={pageTitle}
-  description={`${content.summary} Live countdown, the next five years of dates and the observed weekday for ${country.name}.`}
+  title={seoTitle}
+  description={seoDescription}
   keywords={[
     `days until ${rule.name.toLowerCase()}`,
     `${rule.name} ${headlineYear}`,
@@ -181,6 +189,9 @@ const eventSchema = next
         </h1>
         <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
           {content.summary}
+          {rule.localName && (
+            <> In {country.name}, it is locally known as <span class="italic">{rule.localName}</span>.</>
+          )}
         </p>
       </section>
 
@@ -340,38 +351,46 @@ const eventSchema = next
       <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div class="card">
           <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-3">
-            About {rule.name}
+            About {rule.name} in {country.name}
           </h2>
           <p class="text-sm leading-relaxed text-body">{content.about}</p>
           {content.history && (
             <p class="text-sm leading-relaxed text-body mt-3">{content.history}</p>
           )}
+          {content.observance && (
+            <div class="mt-4 pt-3 border-t border-hairline">
+              <h3 class="text-sm font-semibold text-ink mb-1.5">
+                How {rule.name} is observed in {country.name}
+              </h3>
+              <p class="text-sm leading-relaxed text-body">{content.observance}</p>
+            </div>
+          )}
         </div>
 
         <div class="card">
           <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-3">
-            How the date is set
+            How {country.name} schedules {rule.name}
           </h2>
           <p class="text-sm leading-relaxed text-body">
             {
               rule.rule.kind === "fixed" &&
-                `${rule.name} is a fixed-date holiday. It falls on the same day every year, which is why the weekday changes from one year to the next.`
+                `In ${country.name}, ${rule.name} is a fixed-date ${rule.type.toLowerCase()} holiday falling on the same calendar date each year, so its weekday advances across the week from year to year.`
             }
             {
               rule.rule.kind === "nth-weekday" &&
-                `${rule.name} is defined as a weekday rule rather than a fixed date. The date is calculated from the month and the position of the weekday, so it stays on the same weekday each year.`
+                `In ${country.name}, ${rule.name} follows a weekday recurrence rule rather than a fixed day of the month, keeping the ${rule.type.toLowerCase()} holiday on the same weekday every year.`
             }
             {
               rule.rule.kind === "before-date" &&
-                `${rule.name} is defined relative to a fixed anchor date. The calculator finds the required weekday on or before that anchor, which is why the date moves within a short window each year.`
+                `In ${country.name}, ${rule.name} is anchored to a fixed calendar cutoff, taking the required weekday on or immediately before that anchor date each year.`
             }
             {
               rule.rule.kind === "easter" &&
-                `${rule.name} is tied to Easter Sunday. The date is calculated from the Western Easter rule, so it moves between late March and late April.`
+                `In ${country.name}, ${rule.name} is tied to the Western Easter cycle, moving between late March and late April depending on the spring full moon.`
             }
             {
               rule.rule.kind === "explicit" &&
-                `${rule.name} follows a lunar or religious calendar. Dates are published in official holiday tables and can depend on local moon sighting, so they are stored explicitly rather than generated.`
+                `In ${country.name}, ${rule.name} follows a lunar or religious calendar confirmed in published official schedules, so dates are recorded directly for each confirmed year.`
             }
           </p>
           {content.planning && (

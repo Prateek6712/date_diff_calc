@@ -1,5 +1,6 @@
 import type { HolidayContent, HolidayRuleDefinition } from "../lib/holidayTypes";
 import { COUNTRIES } from "./countries";
+import { SHARED_HOLIDAY_CONTENT } from "./sharedHolidayContent";
 
 export const HOLIDAY_CONTENT: Record<string, HolidayContent> = {
   "new-years-day": {
@@ -583,7 +584,16 @@ export const HOLIDAY_CONTENT: Record<string, HolidayContent> = {
 };
 
 export function getHolidayContent(rule: HolidayRuleDefinition): HolidayContent {
+  const countryKey = `${rule.country.toLowerCase()}:${rule.slug}`;
+  if (SHARED_HOLIDAY_CONTENT[countryKey]) {
+    return SHARED_HOLIDAY_CONTENT[countryKey];
+  }
+
   const key = rule.contentId ?? rule.id;
+  if (SHARED_HOLIDAY_CONTENT[key]) {
+    return SHARED_HOLIDAY_CONTENT[key];
+  }
+
   const content = HOLIDAY_CONTENT[key];
   if (content) return content;
 
