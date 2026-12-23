@@ -423,37 +423,41 @@ const IN: HolidayRuleDefinition[] = [
     2025: "2025-02-26",
     2026: "2026-02-15",
     2027: "2027-03-06",
+    2028: "2028-02-23",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "holi", "Holi", explicit({
     2025: "2025-03-14",
     2026: "2026-03-04",
-    2027: "2027-03-22",
+    2027: "2027-03-23",
+    2028: "2028-03-11",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "eid-ul-fitr", "Eid-ul-Fitr", explicit({
     2025: "2025-03-31",
     2026: "2026-03-20",
     2027: "2027-03-10",
+    2028: "2028-02-27",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "mahavir-jayanti", "Mahavir Jayanti", explicit({
     2025: "2025-04-10",
     2026: "2026-03-31",
     2027: "2027-04-19",
+    2028: "2028-04-07",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "good-friday", "Good Friday", easter(-2), {
     type: "Gazetted",
@@ -463,27 +467,31 @@ const IN: HolidayRuleDefinition[] = [
     2025: "2025-05-12",
     2026: "2026-05-01",
     2027: "2027-05-20",
+    2028: "2028-05-08",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "bakrid", "Bakrid / Eid-ul-Adha", explicit({
     2025: "2025-06-07",
     2026: "2026-05-27",
     2027: "2027-05-17",
+    2028: "2028-05-06",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "muharram", "Muharram", explicit({
     2025: "2025-07-06",
     2026: "2026-06-25",
+    2027: "2027-06-16",
+    2028: "2028-06-04",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "independence-day", "Independence Day", fixed(8, 15), {
     type: "National",
@@ -494,18 +502,21 @@ const IN: HolidayRuleDefinition[] = [
     2025: "2025-08-16",
     2026: "2026-09-04",
     2027: "2027-08-25",
+    2028: "2028-08-13",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "milad-un-nabi", "Milad-un-Nabi / Id-e-Milad", explicit({
     2025: "2025-09-05",
     2026: "2026-08-26",
+    2027: "2027-08-15",
+    2028: "2028-08-03",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "gandhi-jayanti", "Mahatma Gandhi Jayanti", fixed(10, 2), {
     type: "National",
@@ -515,28 +526,31 @@ const IN: HolidayRuleDefinition[] = [
     2025: "2025-10-02",
     2026: "2026-10-20",
     2027: "2027-10-09",
+    2028: "2028-09-27",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "diwali", "Diwali / Deepavali", explicit({
     2025: "2025-10-20",
     2026: "2026-11-08",
     2027: "2027-10-29",
+    2028: "2028-10-17",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "guru-nanak-jayanti", "Guru Nanak Jayanti", explicit({
     2025: "2025-11-05",
     2026: "2026-11-24",
     2027: "2027-11-14",
+    2028: "2028-11-02",
   }), {
     type: "Gazetted",
     observed: false,
-    coverageEnd: 2027,
+    coverageEnd: 2028,
   }),
   h("IN", "christmas", "Christmas Day", fixed(12, 25), {
     type: "Gazetted",

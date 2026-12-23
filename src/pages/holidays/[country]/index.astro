@@ -3,7 +3,8 @@ import Layout from "../../../layouts/Layout.astro";
 import SiteHeader from "../../../components/SiteHeader.astro";
 import SiteFooter from "../../../components/SiteFooter.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import { COUNTRY_LIST } from "../../../data/countries";
+import FAQAccordion from "../../../components/FAQAccordion.astro";
+import { COUNTRY_LIST, RELATED_COUNTRIES } from "../../../data/countries";
 import {
   formatDateShort,
   formatMonthName,
@@ -12,7 +13,7 @@ import {
   todayISO,
 } from "../../../lib/dateMath";
 import { getCountryHolidayOverview, getOccurrencesForCountry } from "../../../lib/holidayEngine";
-import type { HolidayOccurrence } from "../../../lib/holidayTypes";
+import type { CountryCode, HolidayOccurrence } from "../../../lib/holidayTypes";
 
 export function getStaticPaths() {
   return COUNTRY_LIST.map((country) => ({
@@ -26,6 +27,14 @@ const country = COUNTRY_LIST.find((item) => item.code === countryCode)!;
 const today = todayISO();
 const currentYear = Number(today.slice(0, 4));
 const years = [currentYear, currentYear + 1, currentYear + 2];
+
+// Related countries for cross-linking.
+// RELATED_COUNTRIES stores ISO country codes (e.g. "US"), while COUNTRY_BY_SLUG
+// is keyed by URL slug (e.g. "us"), so resolve through COUNTRY_LIST by code.
+const relatedCountryCodes = RELATED_COUNTRIES[country.code] || [];
+const relatedCountriesData = relatedCountryCodes
+  .map((code) => COUNTRY_LIST.find((item) => item.code === code))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
 const yearGroups = years.map((year) => {
   const occurrences = getOccurrencesForCountry(country.code, year);
@@ -77,6 +86,11 @@ const FAQS = [
     `next holiday ${country.name}`,
   ]}
   faqs={FAQS}
+  place={{
+    name: `${country.name} Public Holidays`,
+    image: country.flagUrl,
+    countryCode: country.code,
+  }}
   breadcrumbs={[
     { name: "Home", url: "/" },
     { name: "Holiday Countdowns", url: "/holidays" },
@@ -117,7 +131,7 @@ const FAQS = [
 
       {nextOccurrence && (
         <a
-          href={`/holidays/${country.slug}/${nextOccurrence.definition.slug}`}
+          href={`/holidays/${country.slug}/${nextOccurrence.definition.slug}/?year=${nextOccurrence.year}`}
           class="card-elevated mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-link/40 transition-colors"
         >
           <div>
@@ -163,7 +177,7 @@ const FAQS = [
                         {occurrences.map((occurrence) => (
                           <li>
                             <a
-                              href={`/holidays/${country.slug}/${occurrence.definition.slug}`}
+                              href={`/holidays/${country.slug}/${occurrence.definition.slug}/?year=${year}`}
                               class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 py-2.5 group"
                             >
                               <div class="flex items-center gap-2.5 min-w-0">
@@ -224,6 +238,37 @@ const FAQS = [
           from any holiday date.
         </p>
       </section>
+
+      <FAQAccordion items={FAQS} />
+
+      <!-- Related Countries Section -->
+      {relatedCountriesData.length > 0 && (
+        <section class="card mt-10">
+          <h2 class="text-lg font-bold text-ink font-display tracking-tight mb-4">
+            Holiday calendars from other countries
+          </h2>
+          <p class="text-sm text-body leading-relaxed mb-4">
+            See public holiday calendars for other countries around the world.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {relatedCountriesData.map((relatedCountry) => (
+              <a
+                href={`/holidays/${relatedCountry.slug}/`}
+                class="flex items-center gap-2.5 p-3 rounded-md hover:bg-canvas/50 transition-colors group"
+              >
+                <img
+                  src={relatedCountry.flagUrl}
+                  alt={`${relatedCountry.name} flag`}
+                  class="w-6 h-4 object-cover rounded-[2px] border border-hairline"
+                />
+                <span class="text-sm font-medium text-ink group-hover:text-link transition-colors">
+                  {relatedCountry.name}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
 
     <SiteFooter />

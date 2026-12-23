@@ -1,10 +1,23 @@
 ---
 import DatePicker from "../components/DatePicker.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import HolidayList from "../components/HolidayList.astro";
 import Layout from "../layouts/Layout.astro";
 import CountrySelector from "../components/CountrySelector.astro";
 import Logo from "../components/Logo.astro";
 import { COUNTRIES } from "../data/holidays";
+
+// The holiday engine generates dates from 2025 to 2035.
+const HOLIDAY_YEAR_START = 2025;
+const HOLIDAY_YEAR_END = 2035;
+const HOLIDAY_YEARS = Array.from(
+  { length: HOLIDAY_YEAR_END - HOLIDAY_YEAR_START + 1 },
+  (_, index) => HOLIDAY_YEAR_START + index,
+);
+const HOLIDAY_DEFAULT_YEAR = Math.min(
+  Math.max(new Date().getFullYear(), HOLIDAY_YEAR_START),
+  HOLIDAY_YEAR_END,
+);
 
 const KEYWORDS = [
   "days between two dates",
@@ -108,7 +121,7 @@ const FAQS = [
         <!-- Logo & Title -->
         <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
           <Logo />
-          <span class="font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
+          <span class="font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity flex-shrink-0 whitespace-nowrap truncate">
             Days Calculator
           </span>
         </a>
@@ -118,7 +131,7 @@ const FAQS = [
           <a
             href="/"
             data-tab="duration"
-            class="tab-pill active text-xs px-3 py-1 rounded-md font-medium transition-colors"
+            class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
           >
             <svg
               class="w-3.5 h-3.5"
@@ -136,7 +149,7 @@ const FAQS = [
             <span>Date Difference</span>
           </a>
           <a
-            href="/add-subtract"
+            href="/add-subtract/"
             data-tab="add-subtract"
             class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
           >
@@ -156,7 +169,27 @@ const FAQS = [
             <span>Add / Subtract</span>
           </a>
           <a
-            href="/holidays"
+            href="/business-days/"
+            data-tab="business-days"
+            class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+            <span>Business Days</span>
+          </a>
+          <a
+            href="/holidays/"
             data-tab="holidays"
             class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
           >
@@ -174,6 +207,26 @@ const FAQS = [
               />
             </svg>
             <span id="nav-holidays-tab-label">Holidays</span>
+          </a>
+          <a
+            href="/days-since/"
+            data-tab="days-since"
+            class="tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3M16 9a4 4 0 10-8 0 4 4 0 008 0"
+              />
+            </svg>
+            <span>Days Since</span>
           </a>
         </nav>
 
@@ -224,28 +277,42 @@ const FAQS = [
 
       <!-- Mobile Navigation Bar -->
       <div class="md:hidden border-t border-hairline/60 px-4 py-2 flex items-center justify-center">
-        <nav class="flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60 w-full justify-around">
+        <nav class="flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60 w-full justify-center">
           <a
             href="/"
             data-tab="duration"
-            class="tab-pill active text-xs flex-1 justify-center"
+            class="tab-pill text-xs sm:text-sm flex-1 justify-center min-w-[60px] sm:min-w-[70px] px-2 sm:px-3 py-1.5 sm:py-2"
           >
             <span>Duration</span>
           </a>
           <a
-            href="/add-subtract"
+            href="/add-subtract/"
             data-tab="add-subtract"
-            class="tab-pill text-xs flex-1 justify-center"
+            class="tab-pill text-xs sm:text-sm flex-1 justify-center min-w-[60px] sm:min-w-[70px] px-2 sm:px-3 py-1.5 sm:py-2"
           >
             <span>Add / Sub</span>
           </a>
           <a
-            href="/holidays"
+            href="/business-days/"
+            data-tab="business-days"
+            class="tab-pill text-xs sm:text-sm flex-1 justify-center min-w-[60px] sm:min-w-[70px] px-2 sm:px-3 py-1.5 sm:py-2"
+          >
+            <span>Business Days</span>
+          </a>
+          <a
+            href="/holidays/"
             data-tab="holidays"
-            class="tab-pill text-xs flex-1 justify-center"
+            class="tab-pill text-xs sm:text-sm flex-1 justify-center min-w-[60px] sm:min-w-[70px] px-2 sm:px-3 py-1.5 sm:py-2"
             id="mobile-holidays-tab-label"
           >
             <span>Holidays</span>
+          </a>
+          <a
+            href="/days-since"
+            data-tab="days-since"
+            class="tab-pill text-xs sm:text-sm flex-1 justify-center min-w-[60px] sm:min-w-[70px] px-2 sm:px-3 py-1.5 sm:py-2"
+          >
+            <span>Days Since</span>
           </a>
         </nav>
       </div>
@@ -581,6 +648,17 @@ const FAQS = [
 
       <!-- TAB 2: Add or Subtract Days -->
       <div id="tab-add-subtract" class="tab-content hidden">
+        <section class="mb-6">
+          <span class="mono-eyebrow text-mute block mb-2">Date arithmetic</span>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+            Add or Subtract Days From a Date
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+            Shift any date by years, months, weeks and days. Month lengths and leap
+            years are handled correctly, and business-day mode skips weekends and
+            the public holidays of your selected country.
+          </p>
+        </section>
         <div class="card-elevated mb-6">
           <div class="max-w-2xl mx-auto space-y-5">
             <div>
@@ -735,6 +813,17 @@ const FAQS = [
 
       <!-- TAB 3: National Holidays Hub (Dynamic Country) -->
       <div id="tab-holidays" class="tab-content hidden">
+        <section class="mb-6">
+          <span class="mono-eyebrow text-mute block mb-2">Live countdowns</span>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+            Holiday Countdowns
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+            See exactly how many days remain until each public holiday. Every holiday
+            has its own page with a live countdown to local midnight, the next five
+            years of dates, and the observed weekday when the date falls on a weekend.
+          </p>
+        </section>
         <div class="card-elevated mb-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-hairline">
             <div>
@@ -768,11 +857,13 @@ const FAQS = [
                 id="holiday-year-select"
                 class="text-input py-1 px-2.5 text-xs w-auto font-mono cursor-pointer"
               >
-                <option value="2025">2025</option>
-                <option value="2026" selected>
-                  2026
-                </option>
-                <option value="2027">2027</option>
+                {
+                  HOLIDAY_YEARS.map((year) => (
+                    <option value={year} selected={year === HOLIDAY_DEFAULT_YEAR}>
+                      {year}
+                    </option>
+                  ))
+                }
               </select>
             </div>
           </div>
@@ -780,6 +871,196 @@ const FAQS = [
           <!-- Holidays List Grid -->
           <div id="holidays-hub-grid" class="space-y-2.5">
             <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Business Days Calculator -->
+      <div id="tab-business-days" class="tab-content hidden">
+        <section class="mb-6">
+          <span class="mono-eyebrow text-mute block mb-2">Working days</span>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+            Business Days Calculator
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+            Count the working days between two dates. Weekends and public holidays
+            are removed, and holiday dates use the observed weekday for the country
+            you select.
+          </p>
+        </section>
+        <div class="card-elevated mb-6">
+          <div class="max-w-2xl mx-auto space-y-5">
+            <div>
+              <label
+                for="bd-start-date"
+                class="text-xs font-semibold text-body uppercase tracking-wider font-mono block mb-2"
+              >
+                Starting Date
+              </label>
+              <input
+                type="date"
+                id="bd-start-date"
+                class="text-input font-sans text-sm"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label for="bd-years" class="text-xs text-mute block mb-1">
+                  Years
+                </label>
+                <input
+                  type="number"
+                  id="bd-years"
+                  class="text-input text-center"
+                  min="0"
+                  value="0"
+                />
+              </div>
+              <div>
+                <label for="bd-months" class="text-xs text-mute block mb-1">
+                  Months
+                </label>
+                <input
+                  type="number"
+                  id="bd-months"
+                  class="text-input text-center"
+                  min="0"
+                  value="0"
+                />
+              </div>
+              <div>
+                <label for="bd-weeks" class="text-xs text-mute block mb-1">
+                  Weeks
+                </label>
+                <input
+                  type="number"
+                  id="bd-weeks"
+                  class="text-input text-center"
+                  min="0"
+                  value="0"
+                />
+              </div>
+              <div>
+                <label for="bd-days" class="text-xs text-mute block mb-1">
+                  Days
+                </label>
+                <input
+                  type="number"
+                  id="bd-days"
+                  class="text-input text-center"
+                  min="0"
+                  value="30"
+                />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 cursor-pointer text-sm text-body select-none pt-2">
+              <input
+                type="checkbox"
+                id="bd-business-only"
+                class="rounded border-hairline text-link focus:ring-link w-4 h-4 cursor-pointer"
+              />
+              <span>
+                Count business days only{" "}
+                <span class="text-mute text-xs">
+                  (skips Saturdays & Sundays)
+                </span>
+              </span>
+            </label>
+
+            <div class="pt-4 border-t border-hairline flex justify-end">
+              <button id="bd-calculate-btn" type="button" class="btn-primary">
+                Calculate
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Days Since Calculator -->
+      <div id="tab-days-since" class="tab-content hidden">
+        <section class="mb-6">
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+            Days Since Calculator
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
+            Track days since any milestone in your life. Calculate progress toward goals,
+            visualize time elapsed, and celebrate achievements.
+          </p>
+        </section>
+        <div class="card-elevated mb-6">
+          <div class="max-w-2xl mx-auto space-y-5">
+            <div>
+              <label
+                for="ds-start-date"
+                class="text-xs font-semibold text-body uppercase tracking-wider font-mono block mb-2"
+              >
+                Start Date
+              </label>
+              <input
+                type="date"
+                id="ds-start-date"
+                class="text-input font-sans text-sm"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label for="ds-years" class="text-xs text-mute block mb-1">
+                  Years
+                </label>
+                <input
+                  type="number"
+                  id="ds-years"
+                  class="text-input text-center"
+                  min="0"
+                  value="0"
+                />
+              </div>
+              <div>
+                <label for="ds-months" class="text-xs text-mute block mb-1">
+                  Months
+                </label>
+                <input
+                  type="number"
+                  id="ds-months"
+                  class="text-input text-center"
+                  min="0"
+                  value="0"
+                />
+              </div>
+              <div>
+                <label for="ds-weeks" class="text-xs text-mute block mb-1">
+                  Weeks
+                </label>
+                <input
+                  type="number"
+                  id="ds-weeks"
+                  class="text-input text-center"
+                  min="0"
+                  value="0"
+                />
+              </div>
+              <div>
+                <label for="ds-days" class="text-xs text-mute block mb-1">
+                  Days
+                </label>
+                <input
+                  type="number"
+                  id="ds-days"
+                  class="text-input text-center"
+                  min="0"
+                  value="0"
+                />
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-hairline flex justify-end">
+              <button id="ds-calculate-btn" type="button" class="btn-primary">
+                Calculate
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -981,7 +1262,7 @@ const FAQS = [
           <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
             <div>
               <h3 class="font-semibold text-ink mb-1.5 text-sm">
-                Days Difference Calculator
+                <a href="/" class="group hover:text-link transition-colors">Days Difference Calculator</a>
               </h3>
               <p class="text-sm leading-relaxed text-body">
                 Give it any two dates — 3 January and 31 December, a contract
@@ -992,7 +1273,7 @@ const FAQS = [
             </div>
             <div>
               <h3 class="font-semibold text-ink mb-1.5 text-sm">
-                Business Days Calculator
+                <a href="/business-days" class="group hover:text-link transition-colors">Business Days Calculator</a>
               </h3>
               <p class="text-sm leading-relaxed text-body">
                 Keep the working-day option on and the range is recounted with
@@ -1004,7 +1285,7 @@ const FAQS = [
             </div>
             <div>
               <h3 class="font-semibold text-ink mb-1.5 text-sm">
-                Number of Days Calculator
+                <a href="/" class="group hover:text-link transition-colors">Number of Days Calculator</a>
               </h3>
               <p class="text-sm leading-relaxed text-body">
                 Need the total including both ends? Tick Include end day. A
@@ -1015,7 +1296,7 @@ const FAQS = [
             </div>
             <div>
               <h3 class="font-semibold text-ink mb-1.5 text-sm">
-                Hours to Days Calculator
+                <a href="/" class="group hover:text-link transition-colors">Hours to Days Calculator</a>
               </h3>
               <p class="text-sm leading-relaxed text-body">
                 The alternative units panel converts the duration into hours,
@@ -1026,7 +1307,7 @@ const FAQS = [
             </div>
             <div>
               <h3 class="font-semibold text-ink mb-1.5 text-sm">
-                How Many Days Since Calculator
+                <a href="/days-since/" class="group hover:text-link transition-colors">How Many Days Since Calculator</a>
               </h3>
               <p class="text-sm leading-relaxed text-body">
                 Set the start date to a past event and the end date to today to
@@ -1038,7 +1319,7 @@ const FAQS = [
             </div>
             <div>
               <h3 class="font-semibold text-ink mb-1.5 text-sm">
-                How Many Days Have I Been Alive Calculator
+                <a href="/days-since/" class="group hover:text-link transition-colors">How Many Days Have I Been Alive Calculator</a>
               </h3>
               <p class="text-sm leading-relaxed text-body">
                 Set the start date to a birth date and the end date to today and
@@ -1057,14 +1338,14 @@ const FAQS = [
                 holiday-aware working days, an hours to days converter, an age
                 counter and a
                 <a
-                  href="/add-subtract"
+                  href="/add-subtract/"
                   class="text-link hover:text-link-deep underline underline-offset-2"
                 >
                   date add or subtract
                 </a>{" "}
                 page. You can also
                 <a
-                  href="/holidays"
+                  href="/holidays/"
                   class="text-link hover:text-link-deep underline underline-offset-2"
                 >
                   browse national holidays
@@ -1145,16 +1426,7 @@ const FAQS = [
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-hairline py-6 bg-canvas-elevated text-center text-xs text-mute mt-12 transition-colors duration-200">
-      <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div class="flex items-center gap-2 font-mono">
-          <span>Fast, private, client-side calculations</span>
-        </div>
-        <p class="text-[11px] text-faint">
-          © {new Date().getFullYear()} Days Calculator. All rights reserved.
-        </p>
-      </div>
-    </footer>
+    <SiteFooter />
   </div>
 </Layout>
 
@@ -1244,7 +1516,9 @@ const FAQS = [
       if (hubCountryName) hubCountryName.textContent = c.name;
 
       // Re-render holidays and recalculate
-      const currentYear = holidayYearSelect ? holidayYearSelect.value : "2026";
+      const currentYear = holidayYearSelect
+        ? holidayYearSelect.value
+        : String(new Date().getFullYear());
       renderHolidaysHub(currentYear);
       triggerDurationCalculation();
     }
@@ -1271,6 +1545,8 @@ const FAQS = [
     const tabContents: Record<string, HTMLElement | null> = {
       duration: document.getElementById("tab-duration"),
       "add-subtract": document.getElementById("tab-add-subtract"),
+      "business-days": document.getElementById("tab-business-days"),
+      "days-since": document.getElementById("tab-days-since"),
       holidays: document.getElementById("tab-holidays"),
     };
 
@@ -1290,7 +1566,7 @@ const FAQS = [
     }
 
     function switchTab(targetTab: string) {
-      const validTabs = ["duration", "add-subtract", "holidays"];
+      const validTabs = ["duration", "add-subtract", "business-days", "days-since", "holidays"];
       const activeTab = validTabs.includes(targetTab) ? targetTab : "duration";
 
       tabButtons.forEach((btn) => {
@@ -1317,7 +1593,7 @@ const FAQS = [
     function checkUrlTab() {
       const urlParams = new URLSearchParams(window.location.search);
       const tab = urlParams.get("tab");
-      if (tab && ["duration", "add-subtract", "holidays"].includes(tab)) {
+      if (tab && ["duration", "add-subtract", "business-days", "days-since", "holidays"].includes(tab)) {
         switchTab(tab);
       } else {
         switchTab("duration");
@@ -2029,6 +2305,15 @@ Calculated via onlinedayscalculator.com`;
       "holiday-year-select",
     ) as HTMLSelectElement | null;
     const holidaysHubGrid = document.getElementById("holidays-hub-grid");
+
+    // The page is static, so point the year picker at the real current year.
+    if (holidayYearSelect) {
+      const nowYear = String(new Date().getFullYear());
+      const hasYear = Array.from(holidayYearSelect.options).some(
+        (option) => option.value === nowYear,
+      );
+      if (hasYear) holidayYearSelect.value = nowYear;
+    }
 
     function renderHolidaysHub(year: string) {
       if (!holidaysHubGrid) return;

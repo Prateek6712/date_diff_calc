@@ -4,7 +4,15 @@ import SiteHeader from "../../components/SiteHeader.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import AddSubtractCalculator from "../../components/AddSubtractCalculator.astro";
-import { DATE_OFFSETS } from "../../data/dateOffsets";
+
+const PRESET_OFFSETS = [
+  { label: "+7 days", days: 7 },
+  { label: "+14 days", days: 14 },
+  { label: "+30 days", days: 30 },
+  { label: "+60 days", days: 60 },
+  { label: "+90 days", days: 90 },
+  { label: "30 days ago", days: -30 },
+];
 
 const FAQS = [
   {
@@ -20,7 +28,7 @@ const FAQS = [
   {
     question: "Does business-day mode exclude public holidays?",
     answer:
-      "Yes, when the exclude holidays option is on. It uses the observed dates for the country you select, so a Saturday holiday observed on the preceding Friday is removed from the working-day count on the Friday.",
+      "Yes, when the exclude holidays option is on. It uses the observed dates for the country you select, so a Saturday holiday observed on the preceding Friday is removed from the working day count on the Friday.",
   },
   {
     question: "Are weeks counted as seven calendar days?",
@@ -51,17 +59,6 @@ const FAQS = [
     { name: "Home", url: "/" },
     { name: "Add / Subtract", url: "/add-subtract/" },
   ]}
-  webApplication={{
-    name: "Add or Subtract Days Calculator",
-    description:
-      "Shift any date by years, months, weeks and days, with month-end clamping, leap-year handling and optional business-day mode.",
-    features: [
-      "Add or subtract days, weeks, months and years",
-      "End-of-month clamping and leap-year handling",
-      "Business-day mode with public holidays excluded",
-      "Result weekday, day of year and ISO week",
-    ],
-  }}
 >
   <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
     <SiteHeader active="add-subtract" />
@@ -86,80 +83,7 @@ const FAQS = [
         </p>
       </section>
 
-      <AddSubtractCalculator amount={30} operation="add" />
-
-      <section class="mt-10" aria-labelledby="add-subtract-how-to">
-        <div class="card">
-          <span class="mono-eyebrow text-mute block mb-2">Guide</span>
-          <h2 id="add-subtract-how-to" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-4">
-            How to Use the Add or Subtract Date Calculator
-          </h2>
-          <ol class="space-y-3 text-sm leading-relaxed text-body list-none">
-            <li class="flex gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">1</span>
-              <span><strong class="text-ink font-semibold">Pick the starting date.</strong> Today is filled in by default, so a +30 day calculation works straight away.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">2</span>
-              <span><strong class="text-ink font-semibold">Choose Add or Subtract.</strong> The operation applies to years, months, weeks and days together.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">3</span>
-              <span><strong class="text-ink font-semibold">Enter the offset.</strong> Use years, months, weeks and days, or jump to a preset such as +7 or +90 days.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">4</span>
-              <span><strong class="text-ink font-semibold">Optional: business days only.</strong> Tick it to skip weekends and the public holidays of the selected country.</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">5</span>
-              <span><strong class="text-ink font-semibold">Read the result.</strong> The result date, weekday, day of year, ISO week and days left in the year are shown.</span>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="mt-6" aria-labelledby="popular-offsets">
-        <div class="card">
-          <h2 id="popular-offsets" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-2">
-            Popular Date Offsets
-          </h2>
-          <p class="text-sm leading-relaxed text-body max-w-3xl mb-5">
-            Open a dedicated page for the offset you need. Each page shows the
-            exact date, weekday and calendar details for that shift.
-          </p>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            {DATE_OFFSETS.map((preset) => (
-              <li>
-                <a
-                  href={`/add-subtract/${preset.slug}/`}
-                  class="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-hairline bg-canvas hover:bg-hairline-soft text-sm text-body hover:text-ink transition-colors"
-                >
-                  <span>{preset.label}</span>
-                  <span aria-hidden="true" class="font-mono text-xs text-mute">{preset.shortLabel}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section class="card mt-6" id="faq" aria-labelledby="add-subtract-faq">
-        <span class="mono-eyebrow text-mute block mb-2">FAQ</span>
-        <h2 id="add-subtract-faq" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-5">
-          Frequently Asked Questions
-        </h2>
-        <dl class="divide-y divide-hairline">
-          {FAQS.map((faq) => (
-            <div class="py-4 first:pt-0 last:pb-0">
-              <dt>
-                <h3 class="font-semibold text-ink text-sm mb-1.5">{faq.question}</h3>
-              </dt>
-              <dd class="text-sm leading-relaxed text-body">{faq.answer}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <AddSubtractCalculator presets={PRESET_OFFSETS} />
     </main>
 
     <SiteFooter />

@@ -4,7 +4,7 @@ import Logo from "./Logo.astro";
 
 interface Props {
   /** Calculator tab to highlight, if any. */
-  active?: "duration" | "add-subtract" | "business-days" | "holidays";
+  active?: "duration" | "add-subtract" | "business-days" | "holidays" | "days-since";
   /** Country preselected in the header selector. */
   defaultCountry?: string;
   /** Make header country options link to the static business-days pages. */
@@ -23,56 +23,63 @@ const TABS = [
   },
   {
     tab: "add-subtract" as const,
-    href: "/add-subtract",
+    href: "/add-subtract/",
     label: "Add / Subtract",
     shortLabel: "Add / Sub",
     icon: "M12 6v6m0 0v6m0-6h6m-6 0H6",
   },
   {
     tab: "business-days" as const,
-    href: "/business-days",
+    href: "/business-days/",
     label: "Business Days",
     shortLabel: "Business",
     icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
   },
   {
     tab: "holidays" as const,
-    href: "/holidays",
+    href: "/holidays/",
     label: "Holidays",
     shortLabel: "Holidays",
     icon: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z",
+  },
+  {
+    tab: "days-since" as const,
+    href: "/days-since/",
+    label: "Days Since",
+    shortLabel: "Days Since",
+    icon: "M12 8v4l3 3M16 9a4 4 0 10-8 0 4 4 0 008 0",
   },
 ];
 ---
 
 <header class="border-b border-hairline bg-canvas-elevated/80 backdrop-blur sticky top-0 z-40 transition-colors duration-200">
   <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
-    <!-- Logo & Title -->
-    <a href="/" class="flex items-center gap-2.5 group focus:outline-none">
+    <!-- Logo & Title (visible on all screens) -->
+    <a href="/" class="flex items-center gap-2.5 shrink-0 group focus:outline-none">
       <Logo />
-      <span class="hidden lg:inline font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity">
+      <span class="font-semibold text-sm tracking-tight text-ink group-hover:opacity-90 transition-opacity flex-shrink-0 whitespace-nowrap truncate">
         Days Calculator
       </span>
     </a>
 
-    <!-- Navigation Tabs -->
-    <nav class="hidden md:flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60">
+    <!-- Navigation Tabs (desktop) -->
+    <nav class="hidden md:flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60 shrink-0">
       {
         TABS.map((item) => (
           <a
             href={item.href}
             data-tab={item.tab}
             class:list={[
-              "tab-pill text-xs px-3 py-1 rounded-md font-medium transition-colors",
+              "tab-pill whitespace-nowrap shrink-0 text-xs px-3 py-1 rounded-md font-medium transition-colors",
               active === item.tab && "active",
             ]}
             aria-current={active === item.tab ? "page" : undefined}
           >
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg class="w-3.5 h-3.5 hidden lg:block shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke-width="2"
+                stroke-width={2}
                 d={item.icon}
               />
             </svg>
@@ -83,7 +90,7 @@ const TABS = [
     </nav>
 
     <!-- Right Controls: Country Selector & Theme Toggle -->
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 shrink-0">
       <CountrySelector defaultCountry={defaultCountry} countryLinks={countryLinks} />
 
       <button
@@ -98,7 +105,7 @@ const TABS = [
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
-            stroke-width="2"
+            stroke-width={2}
             d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
           />
         </svg>
@@ -107,7 +114,7 @@ const TABS = [
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
-            stroke-width="2"
+            stroke-width={2}
             d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
           />
         </svg>
@@ -117,18 +124,19 @@ const TABS = [
 
   <!-- Mobile Navigation Bar -->
   <div class="md:hidden border-t border-hairline/60 px-4 py-2 flex items-center justify-center">
-    <nav class="flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60 w-full justify-around">
+    <nav class="flex items-center gap-1 bg-hairline-soft p-1 rounded-full border border-hairline/60 w-full justify-center">
       {
         TABS.map((item) => (
           <a
             href={item.href}
             data-tab={item.tab}
             class:list={[
-              "tab-pill text-xs flex-1 justify-center",
+              "tab-pill whitespace-nowrap text-xs sm:text-sm flex-1 justify-center min-w-[60px] sm:min-w-[70px] px-2 sm:px-3 py-1 sm:py-1.5",
               active === item.tab && "active",
             ]}
           >
-            <span>{item.shortLabel}</span>
+            <span class="block sm:hidden">{item.shortLabel}</span>
+            <span class="hidden sm:inline">{item.label}</span>
           </a>
         ))
       }

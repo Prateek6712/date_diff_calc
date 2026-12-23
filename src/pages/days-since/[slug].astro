@@ -1,0 +1,246 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import DaysSinceCalculator from "../../components/DaysSinceCalculator.astro";
+import { DAYS_SINCE_PRESETS } from "../../data/daysSincePresets";
+import { shiftCalendarDate, todayISO } from "../../lib/dateMath";
+
+// Generate static paths at build time
+export function getStaticPaths() {
+  return DAYS_SINCE_PRESETS.map((preset) => ({
+    params: { slug: preset.slug },
+    props: { preset },
+  }));
+}
+
+interface Props {
+  preset: (typeof DAYS_SINCE_PRESETS)[number];
+}
+
+const { preset } = Astro.props;
+
+// Calculate default start date (30 days ago for "since" mode)
+const defaultStartDate = shiftCalendarDate(todayISO(), { days: -30 });
+
+// SEO keywords for this specific calculator
+const KEYWORDS = [
+  `days since ${preset.slug.replace(/-/g, ' ')}`,
+  preset.title,
+  "days calculator",
+  "date difference calculator",
+  "milestone tracker",
+  preset.category === "health" ? "health tracker" : "",
+  preset.category === "relationships" ? "anniversary calculator" : "",
+].filter(Boolean);
+
+// FAQ specific to this calculator
+const FAQS = [
+  {
+    question: preset.faqQuestion,
+    answer: `Enter your start date above and this calculator will instantly show how many calendar days, hours, minutes, and seconds have passed, along with a progress bar toward your next milestone${preset.showMoneySaved ? " and estimated money saved" : ""}. Need working days only? Use the business days calculator.`,
+  },
+  {
+    question: `Can I track multiple ${preset.category} milestones?`,
+    answer: `Yes! Use the date picker to select any past date. This tracker works for any milestone—just enter your start date or choose another tracker from the Days Since hub.`,
+  },
+  {
+    question: `Is the calculation accurate?`,
+    answer: `Yes. The calculator uses calendar-day date math, handles leap years and month lengths automatically, and updates immediately in your browser as you change the date.`,
+  },
+  {
+    question: `Can I share or bookmark my progress?`,
+    answer: `Use the Copy Result button to copy your days count, or bookmark the page after selecting your date so it opens with your date pre-filled in the URL.`,
+  },
+];
+---
+
+<Layout
+  title={preset.title}
+  description={preset.description}
+  keywords={KEYWORDS.filter(k => k.length > 0)}
+  faqs={FAQS}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Days Since", url: "/days-since/" },
+    { name: preset.title, url: `/days-since/${preset.slug}/` },
+  ]}
+  webApplication={{
+    name: preset.title,
+    description: preset.description,
+    features: [
+      "Count days since any milestone date",
+      "Progress percentage toward goals",
+      "Milestone achievement tracker",
+      "Money-saved calculator (health habits)",
+      "Hours, minutes, seconds elapsed",
+      "Mobile-responsive and fast",
+    ],
+  }}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="days-since" />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Days Since", href: "/days-since/" },
+          { name: preset.title },
+        ]}
+      />
+
+      <!-- Hero Section -->
+      <section class="mb-8 py-10 px-6 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-elevated/90 backdrop-blur border border-hairline shadow-2xs mb-4">
+            <span class="text-2xl">{preset.icon}</span>
+            <span class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-link uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-link animate-pulse"></span>
+              Milestone Tracker
+            </span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-2.5 font-display">
+            {preset.title}
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
+            {preset.description} Track your progress with visual milestones
+            and shareable results for accountability.
+          </p>
+        </div>
+      </section>
+
+      <!-- Calculator -->
+      <DaysSinceCalculator
+        preset={preset}
+        defaultStartDate={defaultStartDate}
+        showMoneySaved={preset.showMoneySaved}
+        costPerDay={preset.defaultCostPerDay}
+      />
+
+      <!-- How It Works -->
+      <section class="card mb-6">
+        <span class="mono-eyebrow text-mute block mb-2">How It Works</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-4">
+          Using the {preset.title}
+        </h2>
+        <ol class="space-y-3 text-sm leading-relaxed text-body list-none">
+          <li class="flex gap-3">
+            <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">
+              1
+            </span>
+            <span>
+              <strong class="text-ink font-semibold">Enter your start date</strong>.
+              This is the date your milestone began (quit date, wedding date, birth date, etc.)
+            </span>
+          </li>
+          <li class="flex gap-3">
+            <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">
+              2
+            </span>
+            <span>
+              <strong class="text-ink font-semibold">View your results instantly.</strong>
+              See total days, progress percentage, time elapsed, and money saved.
+            </span>
+          </li>
+          <li class="flex gap-3">
+            <span class="shrink-0 w-5 h-5 rounded-full bg-link-soft text-link font-mono text-[11px] font-semibold flex items-center justify-center mt-0.5">
+              3
+            </span>
+            <span>
+              <strong class="text-ink font-semibold">Celebrate milestones.</strong>
+              Track progress toward the next achievement and stay motivated.
+            </span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Benefits Section -->
+      <section class="card mb-6">
+        <h2 class="text-lg font-bold text-ink tracking-tight font-display mb-2">
+          {preset.benefitsHeading}
+        </h2>
+        <p class="text-sm leading-relaxed text-body mb-5 max-w-3xl">
+          {preset.whyTrack}
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+          <div>
+            <h3 class="font-semibold text-ink mb-1.5 text-sm">Progress Visualization</h3>
+            <p class="text-sm leading-relaxed text-body">
+              See your journey as a percentage toward meaningful milestones.
+              Visual progress keeps you motivated to reach your goals.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-semibold text-ink mb-1.5 text-sm">Precise Calculations</h3>
+            <p class="text-sm leading-relaxed text-body">
+              Every day counts correctly, even across leap years and month boundaries.
+              No rounding errors or approximations.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-semibold text-ink mb-1.5 text-sm">Time Elapsed</h3>
+            <p class="text-sm leading-relaxed text-body">
+              See exactly how many hours, minutes, and seconds have passed
+              since your milestone date - perfect for precision tracking.
+            </p>
+          </div>
+          {preset.showMoneySaved && preset.defaultCostPerDay && (
+            <div>
+              <h3 class="font-semibold text-ink mb-1.5 text-sm">Money Saved</h3>
+              <p class="text-sm leading-relaxed text-body">
+                Based on ${preset.defaultCostPerDay} per day, calculate how much you've saved
+                by maintaining your {preset.category} habit.
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- Related Calculators -->
+      <section class="card">
+        <h2 class="text-lg font-bold text-ink tracking-tight font-display mb-4">
+          Related Milestone Trackers
+        </h2>
+        <p class="text-sm text-body mb-4">
+          Track other important milestones in your life:
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {DAYS_SINCE_PRESETS
+            .filter((p) => p.slug !== preset.slug)
+            .slice(0, 8)
+            .map((relatedPreset) => (
+              <a
+                href={`/days-since/${relatedPreset.slug}/`}
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-hairline-soft border border-hairline text-xs text-body hover:text-ink transition-colors"
+              >
+                <span class="text-lg">{relatedPreset.icon}</span>
+                <span>{relatedPreset.title}</span>
+              </a>
+            ))}
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="card mt-6" id="faq" aria-labelledby="days-since-faq">
+        <span class="mono-eyebrow text-mute block mb-2">FAQ</span>
+        <h2 id="days-since-faq" class="text-xl font-bold text-ink tracking-tight font-display mb-4">
+          Frequently Asked Questions
+        </h2>
+        <dl class="divide-y divide-hairline">
+          {FAQS.map((faq) => (
+            <div class="py-4 first:pt-0 last:pb-0">
+              <dt>
+                <h3 class="font-semibold text-ink text-sm mb-1.5">{faq.question}</h3>
+              </dt>
+              <dd class="text-sm leading-relaxed text-body">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>

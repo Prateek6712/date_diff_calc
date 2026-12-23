@@ -1,0 +1,318 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { DAYS_SINCE_PRESETS, getAllCategories } from "../../data/daysSincePresets";
+
+// Group presets by category
+const categories = getAllCategories();
+const presetsByCategory: Record<string, typeof DAYS_SINCE_PRESETS> = {};
+
+categories.forEach((category) => {
+  presetsByCategory[category] = DAYS_SINCE_PRESETS.filter(
+    (p) => p.category === category
+  );
+});
+
+// Category labels
+const categoryLabels: Record<string, string> = {
+  health: "Health & Wellness",
+  relationships: "Relationships",
+  education: "Education",
+  life: "Life Milestones",
+};
+
+// Category descriptions
+const categoryDescriptions: Record<string, string> = {
+  health: "Track habits, recovery, and wellness milestones",
+  relationships: "Anniversary and relationship milestone trackers",
+  education: "Academic and post-graduation milestones",
+  life: "Personal life milestones, birthdays, and career moves",
+};
+---
+
+<Layout
+  title="Days Since Calculator – Milestone Tracker"
+  description="Track days since important life milestones. Health habits, relationships, education, and personal dates in a free browser-based calculator."
+  keywords={[
+    "days since calculator",
+    "milestone tracker",
+    "days since quit smoking",
+    "days since wedding",
+    "sobriety tracker",
+    "anniversary calculator",
+  ]}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Days Since", url: "/days-since/" },
+  ]}
+  webApplication={{
+    name: "Days Since Calculator",
+    description: "Track days since any milestone with progress visualization and shareable results.",
+    features: [
+      "Multiple milestone trackers",
+      "Progress percentage visualization",
+      "Money-saved calculations for habits",
+      "Milestone achievement badges",
+      "Shareable results via URL",
+    ],
+  }}
+>
+  <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
+    <SiteHeader active="days-since" />
+
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Days Since" },
+        ]}
+      />
+
+      <!-- Hero Section -->
+      <section class="mb-8 py-10 px-6 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-2.5 font-display">
+            Days Since Calculator
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
+            Track days since any milestone in your life. Calculate progress toward goals,
+            visualize time elapsed, and celebrate achievements.
+          </p>
+        </div>
+      </section>
+
+      <!-- Use Cases Section -->
+      <section class="card-elevated mb-8">
+        <h2 class="text-2xl font-bold text-ink tracking-tight font-display mb-6">
+          What Will You Track with Days Since Calculator?
+        </h2>
+        <p class="text-base text-body leading-relaxed mb-8 max-w-2xl">
+          From personal milestones to habit streaks, one tool handles the everyday date questions people return to again and again.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Personal Milestones -->
+          <div class="border border-hairline rounded-xl p-6 bg-canvas">
+            <h3 class="text-xl font-bold text-ink mb-3 flex items-center gap-2">
+              <span class="text-2xl">❤️</span>
+              <span>Personal Milestones</span>
+            </h3>
+            <p class="text-sm text-body mb-4 leading-relaxed">
+              Mark the dates that shape your life story. Use one milestone tracker for anniversaries, family memories, and everyday moments that deserve a place on your calendar.
+            </p>
+            <p class="text-xs text-mute font-semibold mb-3">Popular searches:</p>
+            <div class="flex flex-wrap gap-2">
+              <a
+                href="/days-since/first-date/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since first date
+              </a>
+              <a
+                href="/days-since/wedding/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since wedding
+              </a>
+              <a
+                href="/days-since/baby-born/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since baby was born
+              </a>
+              <a
+                href="/days-since/graduation/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since graduation
+              </a>
+              <a
+                href="/days-since/moved-to-city/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since moving to a new city
+              </a>
+              <a
+                href="/days-since/new-job/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since new job
+              </a>
+            </div>
+          </div>
+
+          <!-- Health & Wellness -->
+          <div class="border border-hairline rounded-xl p-6 bg-canvas">
+            <h3 class="text-xl font-bold text-ink mb-3 flex items-center gap-2">
+              <span class="text-2xl">🏃</span>
+              <span>Health & Wellness</span>
+            </h3>
+            <p class="text-sm text-body mb-4 leading-relaxed">
+              When consistency matters, a precise days since calculator turns vague progress into something visible, motivating, and easy to revisit.
+            </p>
+            <p class="text-xs text-mute font-semibold mb-3">Popular searches:</p>
+            <div class="flex flex-wrap gap-2">
+              <a
+                href="/days-since/quit-smoking/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since quit smoking
+              </a>
+              <a
+                href="/days-since/last-drink/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since last drink
+              </a>
+              <a
+                href="/days-since/quit-vaping/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since quit vaping
+              </a>
+              <a
+                href="/days-since/started-diet/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since started diet
+              </a>
+              <a
+                href="/days-since/last-workout/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since last workout
+              </a>
+              <a
+                href="/days-since/surgery/"
+                class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
+              >
+                Days since surgery
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories Section -->
+      <div class="space-y-8">
+        {categories.map((category) => (
+          <section class="card-elevated">
+            <h2 class="text-xl font-bold text-ink tracking-tight font-display mb-4 flex items-center gap-2">
+              <span class="text-2xl">{presetsByCategory[category].length > 0 ? presetsByCategory[category][0].icon : '📊'}</span>
+              <span>{categoryLabels[category] || category}</span>
+            </h2>
+            <p class="text-sm text-body mb-4">
+              {categoryDescriptions[category] || ''}
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {presetsByCategory[category]?.map((preset) => (
+                <a
+                  href={`/days-since/${preset.slug}/`}
+                  class="group block p-3 sm:p-4 rounded-xl border border-hairline bg-canvas hover:bg-hairline-soft transition-colors min-h-[100px] sm:min-h-[110px]"
+                >
+                  <div class="flex items-start gap-2 sm:gap-3">
+                    <span class="text-2xl sm:text-2.5xl">{preset.icon}</span>
+                    <div class="flex-1 min-w-0">
+                      <h3 class="font-semibold text-ink text-sm sm:text-base group-hover:text-link transition-colors line-clamp-1">
+                        {preset.title}
+                      </h3>
+                      <p class="text-xs text-mute mt-1 line-clamp-2 sm:line-clamp-2">
+                        {preset.description}
+                      </p>
+                      {preset.showMoneySaved && (
+                        <div class="mt-1.5 sm:mt-2 text-xs text-green-600 dark:text-green-400 font-medium">
+                          💰 Money saved calculator
+                        </div>
+                      )}
+                      <div class="mt-1.5 sm:mt-2 flex flex-wrap gap-1">
+                        {preset.milestones.slice(0, 3).map((m) => (
+                          <span class="text-xs font-mono px-2 py-0.5 rounded bg-hairline-soft text-mute text-xs">
+                            {m}d
+                          </span>
+                        ))}
+                        {preset.milestones.length > 3 && (
+                          <span class="text-xs font-mono px-2 py-0.5 rounded bg-hairline-soft text-mute">
+                            +{preset.milestones.length - 3} more
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <!-- All Calculators Grid (compact view) -->
+      <section class="card mt-12">
+        <h2 class="text-xl font-bold text-ink tracking-tight font-display mb-4">
+          All Milestone Trackers
+        </h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          {DAYS_SINCE_PRESETS.map((preset) => (
+            <a
+              href={`/days-since/${preset.slug}/`}
+              class="flex items-center gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-md bg-hairline-soft border border-hairline hover:bg-hairline hover:text-ink transition-colors text-xs sm:text-sm min-h-[40px] sm:min-h-[44px] justify-center"
+            >
+              <span class="text-lg sm:text-xl">{preset.icon}</span>
+              <span class="font-medium truncate text-xs sm:text-sm">{preset.title}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <!-- Features Section -->
+      <section class="card mt-8">
+        <h2 class="text-xl font-bold text-ink tracking-tight font-display mb-4">
+          Features
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+          <div>
+            <h3 class="font-semibold text-ink mb-1.5 text-sm">Progress Visualization</h3>
+            <p class="text-sm leading-relaxed text-body">
+              See your days as a percentage toward meaningful milestones.
+              Visual progress keeps you motivated to reach your goals.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-semibold text-ink mb-1.5 text-sm">Time Elapsed</h3>
+            <p class="text-sm leading-relaxed text-body">
+              See exactly how many hours, minutes, and seconds have passed
+              since your milestone date - perfect for precision tracking.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-semibold text-ink mb-1.5 text-sm">Money Saved</h3>
+            <p class="text-sm leading-relaxed text-body">
+              Calculate how much money you've saved by maintaining healthy habits
+              like quitting smoking or not drinking alcohol.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-semibold text-ink mb-1.5 text-sm">No Account Required</h3>
+            <p class="text-sm leading-relaxed text-body">
+              All calculations run in your browser. Your dates never leave your device.
+              Fast, private, and completely free to use.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</Layout>
+
+<style>
+  .line-clamp-2 {
+     display: -webkit-box;
+     -webkit-line-clamp: 2;
+     -webkit-box-orient: vertical;
+     overflow: hidden;
+  }
+</style>

@@ -218,3 +218,18 @@ export function resolveCountryParam(
 export function isCountryCode(value: unknown): value is CountryCode {
   return typeof value === "string" && value in COUNTRIES;
 }
+
+/**
+ * Regional groupings for cross-linking related country pages.
+ * Each region shows countries from different continents/regions.
+ */
+export const RELATED_COUNTRIES: Record<CountryCode, CountryCode[]> = {
+  US: ["CA", "GB", "AU"],
+  CA: ["US", "GB", "AU"],
+  GB: ["US", "CA", "DE", "FR"],
+  FR: ["GB", "DE", "US", "CA"],
+  DE: ["GB", "FR", "US", "CA", "IT"],
+  IT: ["GB", "FR", "US", "DE"],
+  IN: ["GB", "US", "CA", "AU"],
+  AU: ["US", "CA", "GB"],
+};

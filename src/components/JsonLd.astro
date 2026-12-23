@@ -13,6 +13,14 @@ interface Props {
   breadcrumbs?: { name: string; url: string }[];
   /** Emit a page-specific WebApplication entity when supplied. */
   webApplication?: WebApplicationConfig | false;
+  /** Add Place schema for location-based pages (e.g., country holiday pages). */
+  place?: {
+    name: string;
+    /** URL to an image representing the place. */
+    image?: string;
+    /** ISO 3166 country code. */
+    countryCode?: string;
+  };
 }
 
 const {
@@ -21,6 +29,7 @@ const {
   faqs = [],
   breadcrumbs = [],
   webApplication,
+  place,
 } = Astro.props;
 
 // Always use the pathname so query parameters can never leak into schema URLs.
@@ -121,12 +130,33 @@ const breadcrumbList =
       }
     : null;
 
+const placeSchema = place
+  ? {
+      '@type': 'Place',
+      '@id': `${pageUrl}#place`,
+      name: place.name,
+      ...(place.image
+        ? {
+            image: {
+              '@type': 'ImageObject',
+              url: new URL(place.image, siteUrl).href,
+            },
+          }
+        : {}),
+      address: {
+        '@type': 'PostalAddress',
+        addressCountry: place.countryCode,
+      },
+    }
+  : null;
+
 const graph = [
   organization,
   website,
   ...(app ? [app] : []),
   ...(faqPage ? [faqPage] : []),
   ...(breadcrumbList ? [breadcrumbList] : []),
+  ...(placeSchema ? [placeSchema] : []),
 ];
 
 const jsonLd = {

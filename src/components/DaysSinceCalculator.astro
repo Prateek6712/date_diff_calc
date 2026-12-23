@@ -1,0 +1,387 @@
+---
+import {
+  diffCalendarDays,
+  formatDateLong,
+  shiftCalendarDate,
+  todayISO,
+} from "../lib/dateMath";
+import type { DaysSincePreset } from "../data/daysSincePresets";
+
+interface Props {
+  preset: DaysSincePreset;
+  /** Default start date if user hasn't set one yet (YYYY-MM-DD) */
+  defaultStartDate?: string;
+  /** Show money saved calculation (for consumable habits) */
+  showMoneySaved?: boolean;
+  /** Cost per day to calculate money saved */
+  costPerDay?: number;
+}
+
+const {
+  preset,
+  defaultStartDate,
+  showMoneySaved = preset.showMoneySaved ?? false,
+  costPerDay = preset.defaultCostPerDay ?? 0,
+} = Astro.props;
+
+// Calculate default start date: 30 days ago for "since" mode
+const today = todayISO();
+const initialStartDate =
+  defaultStartDate ?? shiftCalendarDate(today, { days: -30 });
+
+const milestoneLabels: Record<number, string> = {
+  1: "First Day",
+  3: "3 Days",
+  7: "One Week",
+  14: "Two Weeks",
+  30: "One Month",
+  60: "Two Months",
+  90: "90 Days (Quarter)",
+  180: "Six Months",
+  365: "One Year",
+  730: "Two Years",
+  1095: "Three Years",
+  1460: "Four Years",
+  1825: "Five Years",
+  2555: "Seven Years",
+  3650: "Ten Years",
+};
+
+const initialDays = Math.max(0, diffCalendarDays(initialStartDate, today));
+const maxMilestone = Math.max(...preset.milestones);
+const maxLabel = milestoneLabels[maxMilestone] ?? `${maxMilestone.toLocaleString()} Days`;
+const initialPercent = Math.min(100, (initialDays / maxMilestone) * 100);
+const initialHours = initialDays * 24;
+const initialMinutes = initialHours * 60;
+const initialSeconds = initialMinutes * 60;
+const initialMoneySaved = (initialDays * costPerDay).toFixed(2);
+const shortSubject = preset.title.replace(/^Days Since\s+/i, "").toLowerCase();
+---
+
+<div
+  class="days-since-calculator card-elevated mb-6"
+  data-preset={preset.slug}
+  data-title={preset.title}
+  data-show-money-saved={String(showMoneySaved)}
+  data-cost-per-day={String(costPerDay)}
+  data-milestones={JSON.stringify(preset.milestones)}
+>
+  <!-- Status indicator -->
+  <div class="mb-6">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-link-soft/10 border border-link/20 text-link text-sm font-medium mb-3">
+      <span class="w-2 h-2 rounded-full bg-link animate-pulse"></span>
+      <span>{preset.title}</span>
+    </div>
+  </div>
+
+  <!-- Date Input Section -->
+  <div class="mb-6">
+    <label for="days-since-start-date" class="text-xs font-medium text-body uppercase tracking-wider font-mono block mb-2">
+      Start Date
+    </label>
+    <input
+      type="date"
+      id="days-since-start-date"
+      class="text-input font-sans text-lg sm:text-xl w-full"
+      value={initialStartDate}
+      max={today}
+    />
+    <p class="text-xs text-mute mt-1">{preset.placeholder}</p>
+    <p id="days-since-error" class="hidden text-xs text-red-600 dark:text-red-400 mt-1.5" role="alert"></p>
+  </div>
+
+  <!-- Main Result Display -->
+  <section id="days-since-result" class="card p-6 mb-6" aria-live="polite">
+    <div class="flex items-baseline gap-3 mb-3">
+      <span id="days-since-total" class="text-4xl sm:text-5xl font-extrabold text-ink font-display">
+        {initialDays.toLocaleString()}
+      </span>
+      <span id="days-since-unit" class="text-xl sm:text-2xl font-medium text-body">
+        {initialDays === 1 ? "Day" : "Days"}
+      </span>
+    </div>
+
+    <p id="days-since-label" class="text-lg text-body font-medium mb-2">
+      {initialDays.toLocaleString()} days since {shortSubject}
+    </p>
+
+    <p id="days-since-date-range" class="text-sm text-mute font-mono">
+      {formatDateLong(initialStartDate)} → {formatDateLong(today)}
+    </p>
+
+    <!-- Progress Bar -->
+    <div class="mt-6 mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-mono text-mute uppercase tracking-wider">Progress</span>
+        <span id="days-since-percent" class="text-sm font-bold text-link">
+          {initialPercent.toFixed(0)}% toward {maxLabel}
+        </span>
+      </div>
+      <div class="w-full bg-hairline-soft rounded-full h-2.5 overflow-hidden">
+        <div
+          id="days-since-progress-bar"
+          class="h-full bg-gradient-to-r from-link to-link-deep rounded-full transition-all duration-300"
+          style={`width: ${initialPercent}%`}
+        ></div>
+      </div>
+    </div>
+
+    <!-- Time Components -->
+    <div class="grid grid-cols-3 sm:grid-cols-3 gap-2 sm:gap-3 text-xs sm:text-sm mb-4">
+      <div class="text-center p-2 sm:p-3 bg-hairline-soft/50 rounded-lg">
+        <div id="days-since-hours" class="font-bold text-ink text-base sm:text-lg">{initialHours.toLocaleString()} hrs</div>
+        <div class="text-mute">Hours</div>
+      </div>
+      <div class="text-center p-2 sm:p-3 bg-hairline-soft/50 rounded-lg">
+        <div id="days-since-minutes" class="font-bold text-ink text-base sm:text-lg">{initialMinutes.toLocaleString()} mins</div>
+        <div class="text-mute">Minutes</div>
+      </div>
+      <div class="text-center p-2 sm:p-3 bg-hairline-soft/50 rounded-lg">
+        <div id="days-since-seconds" class="font-bold text-ink text-base sm:text-lg">{initialSeconds.toLocaleString()} secs</div>
+        <div class="text-mute">Seconds</div>
+      </div>
+    </div>
+
+    <!-- Money Saved (optional) -->
+    {showMoneySaved && costPerDay > 0 && (
+      <div class="pt-4 border-t border-hairline mb-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-mute font-mono uppercase tracking-wider">Money Saved</span>
+          <span id="days-since-money-saved" class="text-lg font-bold text-green-600 dark:text-green-400">
+            ${initialMoneySaved}
+          </span>
+        </div>
+        <p class="text-xs text-mute mt-1">Based on ${costPerDay}/day</p>
+      </div>
+    )}
+
+    <!-- Milestone Track -->
+    <div class="pt-4 border-t border-hairline">
+      <span class="text-xs font-mono text-mute uppercase tracking-wider block mb-3">
+        Milestones
+      </span>
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        {preset.milestones.map((days) => {
+          const reached = initialDays >= days;
+          return (
+            <div
+              data-milestone-days={days}
+              class:list={[
+                "milestone-item flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md border text-xs sm:text-sm transition-colors min-h-[36px] min-w-[60px] sm:min-w-[70px] justify-center",
+                reached
+                  ? "border-link/40 bg-link-soft/15 text-ink"
+                  : "border-hairline bg-hairline-soft text-body",
+              ]}
+            >
+              <span class="font-mono text-mute text-xs sm:text-sm">{days}d</span>
+              <span class="text-body hidden xs:inline lg:inline">{milestoneLabels[days] || `${days.toLocaleString()} Days`}</span>
+              <span class="xs:hidden">{days.toLocaleString()}d</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Action Buttons -->
+  <div class="flex sm:flex-wrap sm:gap-3 gap-2">
+    <button
+      id="days-since-calculate-btn"
+      type="button"
+      class="btn-primary flex-1 sm:flex-1 w-full sm:w-auto sm:min-w-[80px] sm:min-h-[36px] sm:px-4 sm:py-2 sm:rounded-md sm:mt-0"
+    >
+      Calculate Days
+    </button>
+    <button
+      id="days-since-copy-btn"
+      type="button"
+      class="btn-ghost-sm flex-1 sm:flex-1 w-full sm:w-auto sm:min-w-[80px] sm:min-h-[36px] sm:px-4 sm:py-2 sm:rounded-md sm:mt-0"
+    >
+      Copy Result
+    </button>
+  </div>
+</div>
+
+<script>
+  import {
+    diffCalendarDays,
+    formatDateLong,
+    todayISO,
+  } from "../lib/dateMath";
+
+  const milestoneLabels: Record<number, string> = {
+    1: "First Day",
+    3: "3 Days",
+    7: "One Week",
+    14: "Two Weeks",
+    30: "One Month",
+    60: "Two Months",
+    90: "90 Days (Quarter)",
+    180: "Six Months",
+    365: "One Year",
+    730: "Two Years",
+    1095: "Three Years",
+    1460: "Four Years",
+    1825: "Five Years",
+    2555: "Seven Years",
+    3650: "Ten Years",
+  };
+
+  const root = document.querySelector(".days-since-calculator") as HTMLElement | null;
+  if (root) {
+    const presetTitle = root.getAttribute("data-title") || "Days Since";
+    const shortSubject = presetTitle.replace(/^Days Since\s+/i, "").toLowerCase();
+    const showMoneySaved = root.getAttribute("data-show-money-saved") === "true";
+    const costPerDay = Number(root.getAttribute("data-cost-per-day") || "0");
+    let milestones: number[] = [30, 90, 365];
+    try {
+      const parsed = JSON.parse(root.getAttribute("data-milestones") || "[]");
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        milestones = parsed.map(Number).filter((n) => Number.isFinite(n) && n > 0);
+      }
+    } catch {
+      // Keep default milestones if JSON parsing fails.
+    }
+    const maxDays = Math.max(...milestones, 1);
+
+    const startDateInput = document.getElementById("days-since-start-date") as HTMLInputElement | null;
+    const errorEl = document.getElementById("days-since-error");
+    const totalDaysEl = document.getElementById("days-since-total");
+    const unitEl = document.getElementById("days-since-unit");
+    const labelEl = document.getElementById("days-since-label");
+    const dateRangeEl = document.getElementById("days-since-date-range");
+    const percentEl = document.getElementById("days-since-percent");
+    const progressBarEl = document.getElementById("days-since-progress-bar") as HTMLElement | null;
+    const hoursEl = document.getElementById("days-since-hours");
+    const minutesEl = document.getElementById("days-since-minutes");
+    const secondsEl = document.getElementById("days-since-seconds");
+    const moneySavedEl = document.getElementById("days-since-money-saved");
+    const calculateBtn = document.getElementById("days-since-calculate-btn");
+    const copyBtn = document.getElementById("days-since-copy-btn");
+    const milestoneItems = Array.from(root.querySelectorAll<HTMLElement>("[data-milestone-days]"));
+
+    let lastTotalDays = 0;
+
+    // Support bookmarking with ?date=YYYY-MM-DD
+    const urlDate = new URLSearchParams(window.location.search).get("date");
+    if (startDateInput && urlDate && /^\d{4}-\d{2}-\d{2}$/.test(urlDate)) {
+      startDateInput.value = urlDate;
+    }
+
+    function showError(msg: string | null) {
+      if (!errorEl) return;
+      if (msg) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove("hidden");
+      } else {
+        errorEl.textContent = "";
+        errorEl.classList.add("hidden");
+      }
+    }
+
+    function updateElapsedClock(startDate: string) {
+      const now = new Date();
+      const startDateTime = new Date(`${startDate}T00:00:00`);
+      const diffMs = Math.max(0, now.getTime() - startDateTime.getTime());
+      const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+      const totalMinutes = Math.floor(diffMs / (1000 * 60));
+      const totalSeconds = Math.floor(diffMs / 1000);
+
+      if (hoursEl) hoursEl.textContent = `${totalHours.toLocaleString()} hrs`;
+      if (minutesEl) minutesEl.textContent = `${totalMinutes.toLocaleString()} mins`;
+      if (secondsEl) secondsEl.textContent = `${totalSeconds.toLocaleString()} secs`;
+    }
+
+    function calculateDaysSince(syncUrl = false) {
+      if (!startDateInput?.value) return;
+
+      const startDate = startDateInput.value;
+      const today = todayISO();
+      startDateInput.max = today;
+
+      if (startDate > today) {
+        showError("Start date cannot be in the future.");
+        return;
+      }
+      showError(null);
+
+      const totalDays = diffCalendarDays(startDate, today);
+      lastTotalDays = totalDays;
+
+      if (totalDaysEl) totalDaysEl.textContent = totalDays.toLocaleString();
+      if (unitEl) unitEl.textContent = totalDays === 1 ? "Day" : "Days";
+      if (labelEl) {
+        labelEl.textContent = `${totalDays.toLocaleString()} ${totalDays === 1 ? "day" : "days"} since ${shortSubject}`;
+      }
+      if (dateRangeEl) {
+        dateRangeEl.textContent = `${formatDateLong(startDate)} → ${formatDateLong(today)}`;
+      }
+
+      const percentage = Math.min(100, (totalDays / maxDays) * 100);
+      const maxLabel = milestoneLabels[maxDays] ?? `${maxDays.toLocaleString()} Days`;
+      if (percentEl) percentEl.textContent = `${percentage.toFixed(0)}% toward ${maxLabel}`;
+      if (progressBarEl) progressBarEl.style.width = `${percentage}%`;
+
+      milestoneItems.forEach((item) => {
+        const mDays = Number(item.getAttribute("data-milestone-days") || "0");
+        const reached = totalDays >= mDays;
+        item.classList.toggle("border-link/40", reached);
+        item.classList.toggle("bg-link-soft/15", reached);
+        item.classList.toggle("text-ink", reached);
+        item.classList.toggle("border-hairline", !reached);
+        item.classList.toggle("bg-hairline-soft", !reached);
+        item.classList.toggle("text-body", !reached);
+      });
+
+      updateElapsedClock(startDate);
+
+      if (moneySavedEl && showMoneySaved && costPerDay > 0) {
+        const moneySaved = (totalDays * costPerDay).toFixed(2);
+        moneySavedEl.textContent = `$${Number(moneySaved).toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`;
+      }
+
+      if (syncUrl) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("date", startDate);
+          window.history.replaceState({}, "", url.toString());
+        } catch {
+          // Ignore history errors in restricted contexts.
+        }
+      }
+    }
+
+    copyBtn?.addEventListener("click", () => {
+      const startDate = startDateInput?.value || todayISO();
+      const today = todayISO();
+      const text = `${presetTitle}: ${lastTotalDays.toLocaleString()} ${lastTotalDays === 1 ? "day" : "days"} (${startDate} to ${today})`;
+      navigator.clipboard?.writeText(text).then(() => {
+        const originalText = copyBtn.textContent || "Copy Result";
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => {
+          copyBtn.textContent = originalText;
+        }, 2000);
+      });
+    });
+
+    if (startDateInput && !startDateInput.value) {
+      startDateInput.value = todayISO();
+    }
+
+    startDateInput?.addEventListener("change", () => calculateDaysSince(true));
+    startDateInput?.addEventListener("input", () => calculateDaysSince(true));
+    calculateBtn?.addEventListener("click", () => calculateDaysSince(true));
+
+    calculateDaysSince(false);
+    setInterval(() => {
+      const startDate = startDateInput?.value;
+      const today = todayISO();
+      if (startDate && startDate <= today) {
+        updateElapsedClock(startDate);
+      }
+    }, 1000);
+  }
+</script>

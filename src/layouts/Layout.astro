@@ -21,6 +21,14 @@ interface Props {
     description: string;
     features?: string[];
   };
+  /** Add Place schema for location-based pages (e.g., country holiday pages). */
+  place?: {
+    name: string;
+    /** URL to an image representing the place. */
+    image?: string;
+    /** ISO 3166 country code. */
+    countryCode?: string;
+  };
 }
 
 const SITE_URL = 'https://onlinedayscalculator.com';
@@ -38,6 +46,7 @@ const {
   faqs = [],
   breadcrumbs = [],
   webApplication,
+  place,
 } = Astro.props;
 
 // Canonical is derived from the current route so every page points at itself.
@@ -146,6 +155,7 @@ const metaDescription =
       faqs={faqs}
       breadcrumbs={breadcrumbs}
       webApplication={webApplication}
+      place={place}
     />
     <slot />
   </body>

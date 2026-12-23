@@ -47,9 +47,9 @@ const units = [
 
 <script>
   function setupCountdown(root: HTMLElement) {
-    const target = root.getAttribute("data-target");
-    if (!target) return;
-    const targetDate = target;
+    if (!root.getAttribute("data-target")) return;
+    // The target can change after load (for example when the visitor picks a
+    // different year), so read it on every tick instead of once.
     const values: Record<string, HTMLElement | null> = {
       days: root.querySelector('[data-cd="days"]'),
       hours: root.querySelector('[data-cd="hours"]'),
@@ -58,14 +58,11 @@ const units = [
     };
     const message = root.querySelector("[data-cd-message]");
 
-    const targetMs = new Date(`${target}T00:00:00`).getTime();
-    if (Number.isNaN(targetMs)) return;
-
     function pad(value: number) {
       return String(value).padStart(2, "0");
     }
 
-    function calendarDaysUntil(now: Date) {
+    function calendarDaysUntil(now: Date, targetDate: string) {
       const [year, month, day] = targetDate.split("-").map(Number);
       const targetUTC = Date.UTC(year, month - 1, day);
       const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
@@ -73,8 +70,10 @@ const units = [
     }
 
     function update() {
+      const targetDate = root.getAttribute("data-target") || "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) return;
       const now = new Date();
-      const days = calendarDaysUntil(now);
+      const days = calendarDaysUntil(now, targetDate);
 
       if (days <= 0) {
         if (values.days) values.days.textContent = "0";
@@ -88,7 +87,7 @@ const units = [
           message.textContent =
             days === 0
               ? "Today is the day."
-              : "This year's date has passed. Pick the next occurrence above.";
+              : "This date has passed. Pick another year above.";
         }
         return;
       }
@@ -126,6 +125,8 @@ const units = [
     update();
     window.setInterval(update, 1000);
     document.addEventListener("visibilitychange", update);
+    // Lets other scripts refresh the countdown right after a target change.
+    document.addEventListener("livecountdown:refresh", update);
   }
 
   function initCountdowns() {

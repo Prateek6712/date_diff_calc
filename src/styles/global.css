@@ -219,7 +219,7 @@ html.dark .card-elevated {
 
 /* Category tab pills */
 .tab-pill {
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 100px;
   font-size: 13px;
   font-weight: 500;
@@ -231,7 +231,25 @@ html.dark .card-elevated {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
   user-select: none;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tab-pill {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .tab-pill {
+    padding: 6px 6px;
+    font-size: 11px;
+    gap: 4px;
+    flex: 1 1 auto;
+  }
 }
 
 .tab-pill:hover {
@@ -338,6 +356,46 @@ html.dark .theme-icon-moon {
   .btn-primary,
   .btn-secondary {
     padding: 10px 16px;
+    font-size: 15px;
+  }
+
+  /* Larger tap targets for mobile */
+  .tab-pill {
+    padding: 8px 12px;
+    font-size: 14px;
+    min-height: 36px;
+  }
+
+  .btn-ghost-sm {
+    padding: 7px 12px;
+    font-size: 13px;
+    min-height: 36px;
+  }
+
+  /* Larger input controls */
+  .text-input {
+    padding: 12px 14px;
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  /* Larger checkboxes and radio buttons */
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Ensure navigation links have adequate touch target size for md breakpoint */
+  @media (min-width: 768px) {
+    .tab-pill {
+      min-height: 40px;
+    }
+  }
+
+  /* Footer links spacing */
+  footer a {
+    padding: 12px 8px;
   }
 }
 

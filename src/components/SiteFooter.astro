@@ -4,11 +4,39 @@ import { DATE_OFFSETS } from "../data/dateOffsets";
 
 const year = new Date().getFullYear();
 
-const CALCULATORS = [
-  { label: "Date Difference", href: "/" },
-  { label: "Add / Subtract", href: "/add-subtract/" },
-  { label: "Business Days", href: "/business-days/" },
-  { label: "Holiday Countdowns", href: "/holidays/" },
+const TOOLS = [
+  {
+    label: "Date Difference Calculator",
+    href: "/",
+    note: "Days, weeks, hours and weekends between two dates",
+  },
+  {
+    label: "Add / Subtract Days",
+    href: "/add-subtract/",
+    note: "Shift any date by years, months, weeks or days",
+  },
+  {
+    label: "Business Days Calculator",
+    href: "/business-days/",
+    note: "Working days with weekends and public holidays removed",
+  },
+  {
+    label: "Holiday Countdowns",
+    href: "/holidays/",
+    note: "Live countdown to public holidays by country",
+  },
+  {
+    label: "Days Since Calculator",
+    href: "/days-since/",
+    note: "Milestones, anniversaries, streaks and habits",
+  },
+];
+
+const TRACKERS = [
+  { label: "Days since quit smoking", href: "/days-since/quit-smoking/" },
+  { label: "Days since wedding", href: "/days-since/wedding/" },
+  { label: "Days since baby born", href: "/days-since/baby-born/" },
+  { label: "Days since graduation", href: "/days-since/graduation/" },
 ];
 
 const HOLIDAYS = [
@@ -20,27 +48,54 @@ const HOLIDAYS = [
   { label: "ANZAC Day (Australia)", href: "/holidays/au/anzac-day" },
 ];
 
-const LINKS = [
+const COMPANY = [
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
+  { label: "Sitemap", href: "/sitemap.xml" },
   { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms & Conditions", href: "/terms" },
+  { label: "Terms of Service", href: "/terms" },
 ];
 ---
 
-<footer class="border-t border-hairline py-8 bg-canvas-elevated text-xs text-mute mt-12 transition-colors duration-200">
-  <div class="max-w-5xl mx-auto px-4 flex flex-col gap-6">
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+<footer class="border-t border-hairline mt-12 bg-canvas-elevated text-xs text-mute transition-colors duration-200">
+  <div class="max-w-5xl mx-auto px-4 py-10 flex flex-col gap-10">
+    <!-- Top: brand + tools + company -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.5fr_1.6fr_0.9fr] gap-8">
+      <!-- Brand -->
+      <div class="max-w-xs">
+        <a
+          href="/"
+          class="inline-block font-display text-lg font-bold tracking-tight text-ink hover:text-link transition-colors"
+        >
+          Days Calculator
+        </a>
+        <p class="mt-2 text-sm text-body leading-relaxed">
+          The simplest days calculator on the internet.
+        </p>
+        <p class="mt-2 leading-relaxed">
+          Fast, private, client-side calculations. No account and no stored dates.
+        </p>
+      </div>
+
+      <!-- Tools -->
       <div>
         <h2 class="text-[10px] font-mono uppercase tracking-wider text-mute mb-3">
-          Calculators
+          Tools
         </h2>
-        <ul class="space-y-2">
+        <ul class="space-y-3">
           {
-            CALCULATORS.map((link) => (
+            TOOLS.map((tool) => (
               <li>
-                <a href={link.href} class="text-body hover:text-link transition-colors">
-                  {link.label}
+                <a
+                  href={tool.href}
+                  class="block group text-body hover:text-link transition-colors"
+                >
+                  <span class="font-medium text-ink group-hover:text-link transition-colors">
+                    {tool.label}
+                  </span>
+                  <span class="block text-[11px] text-mute mt-0.5">
+                    {tool.note}
+                  </span>
                 </a>
               </li>
             ))
@@ -48,6 +103,30 @@ const LINKS = [
         </ul>
       </div>
 
+      <!-- Company -->
+      <div>
+        <h2 class="text-[10px] font-mono uppercase tracking-wider text-mute mb-3">
+          Company
+        </h2>
+        <ul class="space-y-2">
+          {
+            COMPANY.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="text-body hover:text-link transition-colors"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Explore: country pages, offsets, countdowns, trackers -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-8 border-t border-hairline/60">
       <div>
         <h2 class="text-[10px] font-mono uppercase tracking-wider text-mute mb-3">
           Business days by country
@@ -87,18 +166,19 @@ const LINKS = [
           }
         </ul>
       </div>
-    </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-hairline/60">
       <div>
         <h2 class="text-[10px] font-mono uppercase tracking-wider text-mute mb-3">
           Popular countdowns
         </h2>
-        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <ul class="space-y-2">
           {
             HOLIDAYS.map((link) => (
               <li>
-                <a href={link.href} class="text-body hover:text-link transition-colors">
+                <a
+                  href={link.href}
+                  class="text-body hover:text-link transition-colors"
+                >
                   {link.label}
                 </a>
               </li>
@@ -109,13 +189,16 @@ const LINKS = [
 
       <div>
         <h2 class="text-[10px] font-mono uppercase tracking-wider text-mute mb-3">
-          Site
+          Day trackers
         </h2>
-        <ul class="grid grid-cols-2 gap-2">
+        <ul class="space-y-2">
           {
-            LINKS.map((link) => (
+            TRACKERS.map((link) => (
               <li>
-                <a href={link.href} class="text-body hover:text-link transition-colors">
+                <a
+                  href={link.href}
+                  class="text-body hover:text-link transition-colors"
+                >
                   {link.label}
                 </a>
               </li>
@@ -125,7 +208,7 @@ const LINKS = [
       </div>
     </div>
 
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-5 border-t border-hairline/60">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-hairline/60">
       <div class="flex items-center gap-2 font-mono">
         <span>Fast, private, client-side calculations</span>
       </div>

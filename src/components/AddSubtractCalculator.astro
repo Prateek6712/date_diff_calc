@@ -338,12 +338,16 @@ const summary = presetLabel ?? `${operation === "add" ? "+" : "−"}${amount} ${
       if (weekday) weekday.textContent = formatWeekday(cursor);
       const relativeEl = document.getElementById("res-relative");
       if (relativeEl) relativeEl.textContent = relative;
+
       const doyEl = document.getElementById("res-doy");
       if (doyEl) doyEl.textContent = `${doy} / ${yearLength}`;
+
       const doySub = document.getElementById("res-doy-sub");
       if (doySub) doySub.textContent = `of ${yearLength} days`;
+
       const weekEl = document.getElementById("res-week");
       if (weekEl) weekEl.textContent = `W${String(isoWeekNumber(cursor)).padStart(2, "0")}`;
+
       const remainingEl = document.getElementById("res-remaining");
       if (remainingEl) remainingEl.textContent = String(remaining);
 
