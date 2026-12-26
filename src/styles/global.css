@@ -361,7 +361,7 @@ html.dark .theme-icon-moon {
 
   /* Larger tap targets for mobile */
   .tab-pill {
-    padding: 8px 12px;
+    padding: 8px 10px;
     font-size: 14px;
     min-height: 36px;
   }

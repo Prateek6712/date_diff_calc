@@ -71,16 +71,23 @@ const FAQS = [
         ]}
       />
 
-      <section class="mb-6">
-        <span class="mono-eyebrow text-mute block mb-2">Date arithmetic</span>
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
-          Add or Subtract Days From a Date
-        </h1>
-        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
-          Shift any date by years, months, weeks and days. Month lengths and leap
-          years are handled correctly, and business-day mode skips weekends and
-          the public holidays of your selected country.
-        </p>
+      <section class="mb-8 py-8 px-4 sm:py-10 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-elevated/90 backdrop-blur border border-hairline shadow-2xs mb-4">
+            <span class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-link uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-link animate-pulse"></span>
+              Date arithmetic
+            </span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+            Add or Subtract Days From a Date
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
+            Shift any date by years, months, weeks and days. Month lengths and leap
+            years are handled correctly, and business-day mode skips weekends and
+            the public holidays of your selected country.
+          </p>
+        </div>
       </section>
 
       <AddSubtractCalculator presets={PRESET_OFFSETS} />

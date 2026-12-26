@@ -109,24 +109,28 @@ const FAQS = [
         ]}
       />
 
-      <section class="mb-6">
-        <div class="flex items-center gap-2.5 mb-2">
-          <img
-            src={country.flagUrl}
-            alt={`${country.name} flag`}
-            class="w-8 h-5.5 object-cover rounded-[3px] border border-hairline"
-          />
-          <span class="mono-eyebrow text-mute">{country.name}</span>
+      <section class="mb-8 py-8 px-4 sm:py-10 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-elevated/90 backdrop-blur border border-hairline shadow-2xs mb-4">
+            <img
+              src={country.flagUrl}
+              alt={`${country.name} flag`}
+              class="w-5 h-3.5 object-cover rounded-[2px] border border-hairline/70 shrink-0"
+            />
+            <span class="font-mono text-[11px] font-medium text-link uppercase tracking-wider">
+              {country.name}
+            </span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+            {country.name} Public Holidays
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
+            Every public holiday in {country.name}, grouped by month. Open any
+            holiday for a live countdown and the next five years of dates.
+            {country.observedRule !== "none" &&
+              " Observed dates are shown where a holiday falls on a weekend."}
+          </p>
         </div>
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
-          {country.name} Public Holidays
-        </h1>
-        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
-          Every public holiday in {country.name}, grouped by month. Open any
-          holiday for a live countdown and the next five years of dates.
-          {country.observedRule !== "none" &&
-            " Observed dates are shown where a holiday falls on a weekend."}
-        </p>
       </section>
 
       {nextOccurrence && (

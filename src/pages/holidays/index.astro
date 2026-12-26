@@ -97,16 +97,23 @@ const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name
         ]}
       />
 
-      <section class="mb-6">
-        <span class="mono-eyebrow text-mute block mb-2">Live countdowns</span>
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
-          Holiday Countdowns
-        </h1>
-        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
-          See exactly how many days remain until each public holiday. Every holiday
-          has its own page with a live countdown to local midnight, the next five
-          years of dates, and the observed weekday when the date falls on a weekend.
-        </p>
+      <section class="mb-8 py-8 px-4 sm:py-10 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-elevated/90 backdrop-blur border border-hairline shadow-2xs mb-4">
+            <span class="flex items-center gap-1.5 font-mono text-[11px] font-medium text-link uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-link animate-pulse"></span>
+              Live countdowns
+            </span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+            Holiday Countdowns
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
+            See exactly how many days remain until each public holiday. Every holiday
+            has its own page with a live countdown to local midnight, the next five
+            years of dates, and the observed weekday when the date falls on a weekend.
+          </p>
+        </div>
       </section>
 
       <section aria-labelledby="countries-heading" class="mb-10">

@@ -147,6 +147,42 @@ const metaDescription =
         document.documentElement.classList.remove('dark');
       }
     </script>
+
+    <!--
+      Legacy bookmarked links used /?tab=add-subtract and friends. Those tabs
+      are now real routes, so send the old query-string links to the matching
+      page, preserving any other params (notably ?country=). Runs before the
+      body renders so there is no flash of the wrong page.
+    -->
+    <script is:inline>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var tab = params.get('tab');
+        if (!tab) return;
+
+        var routes = {
+          'add-subtract': '/add-subtract/',
+          'business-days': '/business-days/',
+          holidays: '/holidays/',
+          'days-since': '/days-since/',
+        };
+
+        var dest = routes[tab];
+        if (!dest && tab !== 'duration') return;
+
+        params.delete('tab');
+        var query = params.toString();
+        var target = (dest || window.location.pathname) + (query ? '?' + query : '');
+
+        // /?tab=duration resolves to the current URL: strip the param in place
+        // instead of navigating, which would loop forever.
+        if (target === window.location.pathname + window.location.search) {
+          window.history.replaceState(null, '', window.location.pathname);
+          return;
+        }
+        window.location.replace(target);
+      })();
+    </script>
   </head>
   <body class="bg-canvas text-ink antialiased min-h-screen">
     <JsonLd

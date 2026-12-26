@@ -112,18 +112,27 @@ const FAQS = [
         ]}
       />
 
-      <section class="mb-6">
-        <span class="mono-eyebrow text-mute block mb-2">
-          {country.flag} {country.name} working days
-        </span>
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
-          {country.name} Business Days Calculator
-        </h1>
-        <p class="text-sm sm:text-base text-body leading-relaxed max-w-2xl">
-          Count business days in {country.name} between two dates. Weekends and
-          {country.name} public holidays are removed using their observed dates,
-          so the result matches the days the office is actually open.
-        </p>
+      <section class="mb-8 py-8 px-4 sm:py-10 sm:px-8 rounded-xl mesh-gradient-bg border border-hairline text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas-elevated/90 backdrop-blur border border-hairline shadow-2xs mb-4">
+            <img
+              src={country.flagUrl}
+              alt={`${country.name} flag`}
+              class="w-5 h-3.5 object-cover rounded-[2px] border border-hairline/70 shrink-0"
+            />
+            <span class="font-mono text-[11px] font-medium text-link uppercase tracking-wider">
+              {country.name} working days
+            </span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
+            {country.name} Business Days Calculator
+          </h1>
+          <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
+            Count business days in {country.name} between two dates. Weekends and
+            {country.name} public holidays are removed using their observed dates,
+            so the result matches the days the office is actually open.
+          </p>
+        </div>
       </section>
 
       <BusinessDaysCalculator country={country} />
