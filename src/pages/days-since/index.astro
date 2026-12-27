@@ -30,19 +30,53 @@ const categoryDescriptions: Record<string, string> = {
   education: "Academic and post-graduation milestones",
   life: "Personal life milestones, birthdays, and career moves",
 };
+
+const FAQS = [
+  {
+    question: "How do I use the days since calculator?",
+    answer:
+      "Pick a tracker below and enter your start date. The days since calculator counts calendar days from that date to today. It also shows hours, minutes, seconds, and progress toward your next milestone.",
+  },
+  {
+    question: "How many days since a date?",
+    answer:
+      "Enter any past date in a tracker on this page. The result is the exact number of days since that date, with leap years and month lengths counted correctly. For two dates that are not tied to a milestone, use the date difference calculator on the home page.",
+  },
+  {
+    question: "How many days has it been since an event?",
+    answer:
+      "Open the tracker for your event, such as wedding, graduation, or surgery, and enter the event date. The page shows how many days has it been since that day, plus weeks, months, and hours.",
+  },
+  {
+    question: "How many days since we met?",
+    answer:
+      "Use the days since first date tracker and enter the day you met. Bookmark the page to see days since we met each time you open it.",
+  },
+  {
+    question: "How do I count days since last cigarette?",
+    answer:
+      "Open the days since last cigarette tracker and enter your quit date. The calculator shows days smoke-free, health milestones, and the money you saved.",
+  },
+];
 ---
 
 <Layout
-  title="Days Since Calculator – Milestone Tracker"
-  description="Track days since important life milestones. Health habits, relationships, education, and personal dates in a free browser-based calculator."
+  title="Days Since Calculator – How Many Days Since?"
+  description="Days since calculator: see how many days since a date, or how many days has it been since an event. Days since last cigarette, wedding, or the day we met."
+  imageAlt="Days Since Calculator – find how many days since any date, milestone, or event"
   keywords={[
     "days since calculator",
+    "days since",
+    "how many days since",
+    "how many days has it been since",
+    "days since we met",
+    "days since last cigarette",
     "milestone tracker",
-    "days since quit smoking",
     "days since wedding",
     "sobriety tracker",
     "anniversary calculator",
   ]}
+  faqs={FAQS}
   breadcrumbs={[
     { name: "Home", url: "/" },
     { name: "Days Since", url: "/days-since/" },
@@ -83,10 +117,35 @@ const categoryDescriptions: Record<string, string> = {
             Days Since Calculator
           </h1>
           <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
-            Track days since any milestone in your life. Calculate progress toward goals,
-            visualize time elapsed, and celebrate achievements.
+            Find how many days since any date or milestone in your life. Use this
+            days since calculator to see time elapsed, track progress toward goals,
+            and celebrate achievements.
           </p>
         </div>
+      </section>
+
+      <!-- How Many Days Since Section -->
+      <section class="card-elevated mb-8" aria-labelledby="how-many-days-since">
+        <h2 id="how-many-days-since" class="text-2xl font-bold text-ink tracking-tight font-display mb-4">
+          How Many Days Since? Count Any Date or Event
+        </h2>
+        <p class="text-base text-body leading-relaxed mb-4 max-w-3xl">
+          Ask how many days since a birthday, a move, or a big decision, and a quick
+          answer shows you how far you have come. This days since calculator counts
+          the exact number of days from any past date to today.
+        </p>
+        <p class="text-base text-body leading-relaxed mb-4 max-w-3xl">
+          Want to know how many days has it been since you quit smoking? Need to count
+          days since we met? Choose a tracker below. Each one shows days, weeks,
+          hours, and minutes, plus your progress toward the next milestone.
+        </p>
+        <p class="text-sm text-body leading-relaxed max-w-3xl">
+          Popular trackers:
+          <a href="/days-since/last-cigarette/" class="text-link hover:underline">days since last cigarette</a>,
+          <a href="/days-since/first-date/" class="text-link hover:underline">days since we met</a>,
+          <a href="/days-since/wedding/" class="text-link hover:underline">days since wedding</a>,
+          and <a href="/days-since/last-drink/" class="text-link hover:underline">days since last drink</a>.
+        </p>
       </section>
 
       <!-- Use Cases Section -->
@@ -161,10 +220,10 @@ const categoryDescriptions: Record<string, string> = {
             <p class="text-xs text-mute font-semibold mb-3">Popular searches:</p>
             <div class="flex flex-wrap gap-2">
               <a
-                href="/days-since/quit-smoking/"
+                href="/days-since/last-cigarette/"
                 class="text-xs px-3 py-1 rounded-md bg-hairline-soft text-body hover:text-ink transition-colors"
               >
-                Days since quit smoking
+                Days since last cigarette
               </a>
               <a
                 href="/days-since/last-drink/"
@@ -307,6 +366,24 @@ const categoryDescriptions: Record<string, string> = {
             </p>
           </div>
         </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section class="card mt-8" id="faq" aria-labelledby="days-since-faq">
+        <span class="mono-eyebrow text-mute block mb-2">FAQ</span>
+        <h2 id="days-since-faq" class="text-xl sm:text-2xl font-bold text-ink tracking-tight font-display mb-5">
+          Frequently Asked Questions
+        </h2>
+        <dl class="divide-y divide-hairline">
+          {FAQS.map((faq) => (
+            <div class="py-4 first:pt-0 last:pb-0">
+              <dt>
+                <h3 class="font-semibold text-ink text-sm mb-1.5">{faq.question}</h3>
+              </dt>
+              <dd class="text-sm leading-relaxed text-body">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </main>
 

@@ -34,17 +34,17 @@ export interface DaysSincePreset {
 
 export const DAYS_SINCE_PRESETS: DaysSincePreset[] = [
   {
-    slug: "quit-smoking",
-    title: "Days Since Quit Smoking",
+    slug: "last-cigarette",
+    title: "Days Since Last Cigarette",
     description:
-      "Track your smoke-free days, hours, and money saved since quitting cigarettes. Celebrate health milestones from day 1 to year 2.",
-    faqQuestion: "How do I count how many days since I quit smoking?",
-    benefitsHeading: "Why track your smoke-free streak?",
+      "Track your smoke-free days, hours, and money saved since your last cigarette. See cigarettes avoided and celebrate health milestones from day 1 to year 2.",
+    faqQuestion: "How do I count how many days since my last cigarette?",
+    benefitsHeading: "Why track days since your last cigarette?",
     whyTrack:
-      "Counting every smoke-free day makes early progress tangible during cravings and lets you measure cumulative cigarette savings alongside major recovery milestones at 2 weeks, 3 months, and 1 year.",
+      "Counting every smoke-free day makes early progress tangible during cravings and lets you measure cigarettes avoided and money saved alongside recovery milestones at 2 weeks, 3 months, and 1 year.",
     icon: "🚭",
     category: "health",
-    placeholder: "When did you quit smoking?",
+    placeholder: "When was your last cigarette?",
     showMoneySaved: true,
     defaultCostPerDay: 5.5,
     milestones: [1, 3, 7, 14, 30, 60, 90, 180, 365, 730],
