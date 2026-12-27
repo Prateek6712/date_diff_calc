@@ -5,11 +5,15 @@ import { COUNTRIES } from "../data/countries";
 import type { CountryInfo } from "../lib/holidayTypes";
 
 interface Props {
-  /** Country preselected on this page. Defaults to the United States. */
+  /**
+   * Country fixed by the page (country pages only). When omitted, the page
+   * uses the country selected in the header or saved from the last visit.
+   */
   country?: CountryInfo;
 }
 
-const { country = COUNTRIES.US } = Astro.props;
+const { country } = Astro.props;
+const defaultCountry = country ?? COUNTRIES.US;
 
 const WEEKDAYS = [
   { value: 0, label: "Sun" },
@@ -24,14 +28,14 @@ const WEEKDAYS = [
 // Build-time defaults so the static HTML already contains real numbers.
 const defaultStart = todayISO();
 const defaultEnd = addDays(defaultStart, 30);
-const defaults = summarizeBusinessRange(country.code, defaultStart, defaultEnd, {
+const defaults = summarizeBusinessRange(defaultCountry.code, defaultStart, defaultEnd, {
   weekend: [0, 6],
   inclusiveEnd: true,
   excludeHolidays: true,
 });
 ---
 
-<div class="card-elevated mb-6" data-default-country={country.code}>
+<div class="card-elevated mb-6" data-default-country={country ? country.code : undefined}>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
     <div>
       <label for="start-date" class="text-xs font-medium text-body uppercase tracking-wider font-mono block mb-2">
@@ -88,7 +92,9 @@ const defaults = summarizeBusinessRange(country.code, defaultStart, defaultEnd, 
       </label>
       <label class="flex items-center gap-2 cursor-pointer text-sm text-body select-none">
         <input type="checkbox" id="exclude-holidays" class="rounded border-hairline text-link focus:ring-link w-4 h-4 cursor-pointer" checked />
-        <span id="exclude-holidays-label">Exclude {country.adjective} public holidays</span>
+        <span id="exclude-holidays-label">
+          {country ? `Exclude ${country.adjective} public holidays` : "Exclude public holidays"}
+        </span>
       </label>
     </div>
   </div>
@@ -177,10 +183,14 @@ const defaults = summarizeBusinessRange(country.code, defaultStart, defaultEnd, 
       const fromUrl = resolveCountryParam(params.get("country"));
       if (fromUrl) return fromUrl;
       const pageCountry = document
-        .querySelector("[data-default-country]")
+        .querySelector(".card-elevated[data-default-country]")
         ?.getAttribute("data-default-country");
-      const fromPage = resolveCountryParam(pageCountry);
-      if (fromPage) return fromPage;
+      // A country page fixes its own calendar; a generic page follows the
+      // country selected in the header (saved in localStorage).
+      if (pageCountry) {
+        const fromPage = resolveCountryParam(pageCountry);
+        if (fromPage) return fromPage;
+      }
       const stored = localStorage.getItem("selected_country");
       if (stored && COUNTRIES[stored as keyof typeof COUNTRIES]) {
         return COUNTRIES[stored as keyof typeof COUNTRIES];

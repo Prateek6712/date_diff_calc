@@ -28,7 +28,7 @@ const {
   amount = 30,
   operation = "add",
   presetLabel,
-  country = COUNTRIES.US,
+  country,
 } = Astro.props;
 
 const sign = operation === "add" ? 1 : -1;
@@ -44,7 +44,7 @@ const summary = presetLabel ?? `${operation === "add" ? "+" : "−"}${amount} ${
   data-default-date={initialDate}
   data-default-days={amount}
   data-default-operation={operation}
-  data-default-country={country.code}
+  data-default-country={country ? country.code : undefined}
 >
   <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
     <div>
@@ -133,7 +133,9 @@ const summary = presetLabel ?? `${operation === "add" ? "+" : "−"}${amount} ${
         class="rounded border-hairline text-link focus:ring-link w-4 h-4 cursor-pointer"
         checked
       />
-      <span id="exclude-holidays-label">Exclude {country.adjective} holidays</span>
+      <span id="exclude-holidays-label">
+        {country ? `Exclude ${country.adjective} holidays` : "Exclude public holidays"}
+      </span>
     </label>
   </div>
 
@@ -220,11 +222,14 @@ const summary = presetLabel ?? `${operation === "add" ? "+" : "−"}${amount} ${
       const params = new URLSearchParams(window.location.search);
       const fromUrl = resolveCountryParam(params.get("country"));
       if (fromUrl) return fromUrl;
-      const pageCountry = document
-        .querySelector("[data-default-country]")
-        ?.getAttribute("data-default-country");
-      const fromPage = resolveCountryParam(pageCountry);
-      if (fromPage) return fromPage;
+      const rootEl = document.querySelector("[data-default-days][data-default-country]");
+      // The root only carries a country on country-specific calculators;
+      // otherwise follow the country selected in the header.
+      const pageCountry = rootEl?.getAttribute("data-default-country");
+      if (pageCountry) {
+        const fromPage = resolveCountryParam(pageCountry);
+        if (fromPage) return fromPage;
+      }
       const stored = localStorage.getItem("selected_country");
       if (stored && COUNTRIES[stored as keyof typeof COUNTRIES]) {
         return COUNTRIES[stored as keyof typeof COUNTRIES];

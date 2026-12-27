@@ -4,7 +4,7 @@ import { COUNTRIES } from '../data/countries';
 interface Props {
   id?: string;
   className?: string;
-  /** Default country code used when the URL has no ?country= value. */
+  /** Country fixed by the page. When omitted, the saved country is used. */
   defaultCountry?: string;
   /** Render dropdown entries as links to the static business-days pages. */
   countryLinks?: boolean;
@@ -13,7 +13,7 @@ interface Props {
 const {
   id = 'country-select',
   className = '',
-  defaultCountry = 'US',
+  defaultCountry,
   countryLinks = false,
 } = Astro.props;
 
@@ -22,7 +22,7 @@ const initialCountry =
   COUNTRIES.US;
 ---
 
-<div class={`relative country-selector-wrapper ${className}`} data-default-country={initialCountry.code}>
+<div class={`relative country-selector-wrapper ${className}`} data-default-country={defaultCountry ? initialCountry.code : undefined}>
   <!-- Hidden native select for accessibility and script compatibility -->
   <select id={id} class="sr-only" aria-label="Select Country for Holidays">
     {Object.values(COUNTRIES).map(c => (
@@ -187,8 +187,8 @@ const initialCountry =
     // localStorage, then the native select value or 'US'.
     const validCodes = Array.from(optionBtns).map(b => b.getAttribute('data-country-code'));
     const wrapper = document.querySelector('.country-selector-wrapper');
-    const defaultCountry = wrapper?.getAttribute('data-default-country') || 'US';
-    let initialCode = defaultCountry;
+    const pageCountry = wrapper?.getAttribute('data-default-country') || '';
+    let initialCode = pageCountry || 'US';
     try {
       const urlCountry = new URLSearchParams(window.location.search).get('country')?.toLowerCase();
       const matched = Array.from(optionBtns).find((b) => {
@@ -200,8 +200,9 @@ const initialCountry =
         return urlCountry ? candidates.includes(urlCountry) : false;
       });
       if (matched) {
-        initialCode = matched.getAttribute('data-country-code') || defaultCountry;
-      } else {
+        initialCode = matched.getAttribute('data-country-code') || initialCode;
+      } else if (!pageCountry) {
+        // Generic pages follow the country saved from the last visit.
         const stored = localStorage.getItem('selected_country');
         if (stored && validCodes.includes(stored)) {
           initialCode = stored;
