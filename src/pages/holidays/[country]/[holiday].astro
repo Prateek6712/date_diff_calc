@@ -163,9 +163,9 @@ const eventSchema = next
   faqs={faqs}
   breadcrumbs={[
     { name: "Home", url: "/" },
-    { name: "Holiday Countdowns", url: "/holidays" },
-    { name: country.name, url: `/holidays/${country.slug}` },
-    { name: rule.name, url: `/holidays/${country.slug}/${rule.slug}` },
+    { name: "Holiday Countdowns", url: "/holidays/" },
+    { name: country.name, url: `/holidays/${country.slug}/` },
+    { name: rule.name, url: `/holidays/${country.slug}/${rule.slug}/` },
   ]}
 >
   {
@@ -184,8 +184,8 @@ const eventSchema = next
       <Breadcrumbs
         items={[
           { name: "Home", href: "/" },
-          { name: "Holiday Countdowns", href: "/holidays" },
-          { name: country.name, href: `/holidays/${country.slug}` },
+          { name: "Holiday Countdowns", href: "/holidays/" },
+          { name: country.name, href: `/holidays/${country.slug}/` },
           { name: rule.name },
         ]}
       />
@@ -356,7 +356,7 @@ const eventSchema = next
                     </span>
                   </a>
                   <a
-                    href={`/holidays/${country.slug}`}
+                    href={`/holidays/${country.slug}/`}
                     class="block p-3 rounded-md border border-hairline hover:border-link/40 transition-colors group"
                   >
                     <span class="block text-xs font-medium text-ink group-hover:text-link transition-colors">
@@ -445,7 +445,7 @@ const eventSchema = next
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {related.map(({ rule: item, next: itemNext }) => (
                 <a
-                  href={`/holidays/${country.slug}/${item.slug}`}
+                  href={`/holidays/${country.slug}/${item.slug}/`}
                   class="card group hover:border-link/40 transition-colors"
                 >
                   <p class="text-sm font-medium text-ink group-hover:text-link transition-colors truncate">

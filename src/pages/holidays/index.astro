@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import FAQAccordion from "../../components/FAQAccordion.astro";
 import { COUNTRY_LIST } from "../../data/countries";
 import {
   formatDateShort,
@@ -44,11 +45,24 @@ const popular = [
   { country: "it", slug: "republic-day", label: "Republic Day (Italy)" },
 ];
 
+const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name]));
+const FEATURED_YEAR = 2027;
+const ukBankHolidays = getOccurrencesForCountry("GB", FEATURED_YEAR).map((occurrence) => ({
+  name: occurrence.definition.name,
+  date: occurrence.date,
+  observedDate: occurrence.observedDate,
+}));
+
 const FAQS = [
   {
     question: "How are the holiday countdowns calculated?",
     answer:
       "Each holiday is generated from its calendar rule: a fixed date, the nth weekday of a month, or an offset from Easter. The countdown ends at midnight at the start of the holiday in your local timezone, and the number of days is the number of calendar days remaining.",
+  },
+  {
+    question: "What are the bank holiday dates in the UK?",
+    answer:
+      "The UK bank holiday dates are New Year's Day, Good Friday, Easter Monday, Early May Bank Holiday, Spring Bank Holiday, Summer Bank Holiday, Christmas Day and Boxing Day. When a bank holiday falls on a weekend, a substitute weekday is observed, usually the next available Monday or Tuesday.",
   },
   {
     question: "Why does a holiday have an observed date?",
@@ -63,28 +77,43 @@ const FAQS = [
   {
     question: "Are the dates available for every year?",
     answer:
-      "Fixed-date and rule-based holidays are generated through 2035. Lunar and religious holidays that depend on local moon sightings use verified tables, and a date is shown as to be confirmed when it has not been published.",
+      "Fixed-date and rule-based holidays are calculated for future years. Lunar and religious holidays use published date tables, and a date is shown as to be confirmed when it has not been published yet rather than being estimated.",
   },
 ];
-
-const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name]));
 ---
 
 <Layout
-  title="Holiday Countdowns – Days Until Every Public Holiday"
-  description="Live countdowns to Christmas, Thanksgiving, New Year, Diwali, Easter and more. Browse public holidays for the US, UK, Canada, Australia, France, Germany, Italy and India."
+  title="Holiday Calendar 2027 – Live Countdowns & Bank Holiday Dates"
+  description="2027 holiday calendar with live countdowns to Christmas, New Year and bank holidays for US, UK, Canada, Australia, France, Germany, Italy and India."
   keywords={[
+    "holiday calendar",
+    "2027 holiday calendar",
+    "national holiday calendar",
+    "country-wise holiday calendar",
+    "public holiday dates",
+    "bank holiday dates",
     "holiday countdown",
     "days until christmas",
-    "days until thanksgiving",
-    "public holidays",
-    "holiday calculator",
   ]}
   faqs={FAQS}
   breadcrumbs={[
     { name: "Home", url: "/" },
-    { name: "Holiday Countdowns", url: "/holidays" },
+    { name: "Holiday Countdowns", url: "/holidays/" },
   ]}
+  webApplication={{
+    name: "Holiday Calendar",
+    description:
+      "Holiday calendar with live countdowns to public holidays. Browse public holidays by country, track days until holidays with live countdown timers, and view upcoming national holidays with observed dates.",
+    features: [
+      "Live countdown timers for every public holiday",
+      "Holiday calendar for 2027 and upcoming years",
+      "Country-wise public and bank holiday dates",
+      "Upcoming holidays at a glance",
+      "Compiled from official government holiday schedules",
+      "Observed date calculation for weekend holidays",
+      "Mobile-responsive countdown display",
+    ],
+  }}
 >
   <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
     <SiteHeader active="holidays" />
@@ -106,12 +135,13 @@ const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name
             </span>
           </div>
           <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
-            Holiday Countdowns
+            Holiday Calendar & Live Countdowns
           </h1>
           <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
-            See exactly how many days remain until each public holiday. Every holiday
-            has its own page with a live countdown to local midnight, the next five
-            years of dates, and the observed weekday when the date falls on a weekend.
+            Browse the 2027 holiday calendar with live countdowns to Christmas, New
+            Year, Thanksgiving and more. Compare bank holiday dates and public holidays
+            compiled from official government schedules, and track days until national
+            holidays for the US, UK, Canada, Australia, France, Germany, Italy and India.
           </p>
         </div>
       </section>
@@ -126,7 +156,7 @@ const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name
               const next = upcoming[0]?.next;
               return (
                 <a
-                  href={`/holidays/${country.slug}`}
+                  href={`/holidays/${country.slug}/`}
                   class="card group hover:border-link/40 transition-colors focus:outline-none focus:ring-2 focus:ring-link/40"
                 >
                   <div class="flex items-start justify-between gap-3">
@@ -194,7 +224,7 @@ const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name
           {
             popular.map((item) => (
               <a
-                href={`/holidays/${item.country}/${item.slug}`}
+                href={`/holidays/${item.country}/${item.slug}/`}
                 class="btn-ghost-sm"
               >
                 {item.label}
@@ -214,7 +244,7 @@ const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name
               <div class="card">
                 <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-hairline">
                   <a
-                    href={`/holidays/${country.slug}`}
+                    href={`/holidays/${country.slug}/`}
                     class="flex items-center gap-2.5 group"
                   >
                     <img
@@ -234,7 +264,7 @@ const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name
                   {upcoming.slice(0, 5).map(({ next }) => (
                     <li>
                       <a
-                        href={`/holidays/${country.slug}/${next!.definition.slug}`}
+                        href={`/holidays/${country.slug}/${next!.definition.slug}/`}
                         class="flex items-center justify-between gap-2 text-xs py-1 group"
                       >
                         <span class="text-body group-hover:text-link transition-colors truncate">
@@ -274,6 +304,181 @@ const COUNTRY_NAMES = Object.fromEntries(COUNTRY_LIST.map((c) => [c.code, c.name
           </p>
         </div>
       </section>
+
+      <section class="card mt-10" id="bank-holiday-dates">
+        <h2 class="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight mb-4">
+          UK Bank Holiday Dates {FEATURED_YEAR}
+        </h2>
+        <div class="max-w-3xl space-y-4 text-sm leading-relaxed text-body">
+          <p>
+            Looking for <strong>bank holiday dates</strong> in the United Kingdom? Here are
+            the {FEATURED_YEAR} UK bank holiday dates, with observed substitute weekdays shown
+            where a bank holiday falls on a weekend.
+          </p>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-body">
+            {ukBankHolidays.map((item) => (
+              <li class="flex items-center justify-between gap-3 rounded-md border border-hairline px-3 py-2">
+                <span class="font-medium text-ink">{item.name}</span>
+                <span class="font-mono text-xs text-mute text-right">
+                  {formatWeekdayShort(item.date)}, {formatDateShort(item.date)}
+                  {item.observedDate && (
+                    <span class="block text-violet">
+                      Observed {formatDateShort(item.observedDate)}
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <a
+              href="/holidays/gb/"
+              class="text-link hover:text-link-deep underline underline-offset-2"
+            >
+              See all UK bank holiday dates with live countdowns →
+            </a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Comprehensive SEO Content Section -->
+      <section class="card mt-10">
+        <h2 class="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight mb-4">
+          Your Complete Holiday Calendar 2027
+        </h2>
+        <div class="max-w-3xl space-y-4 text-sm leading-relaxed text-body">
+          <p>
+            Use this <strong>holiday calendar</strong> to plan 2027 and upcoming years, with
+            live countdowns to major public holidays across multiple countries. Whether you need
+            to plan business deadlines, schedule time off, or simply track how many days remain until
+            the next celebration, the dates are compiled from official government holiday schedules
+            and kept up to date as new calendars are published.
+          </p>
+          <p>
+            The main features for holiday planning include:
+          </p>
+          <ul class="list-disc list-inside space-y-2 text-sm text-body">
+            <li><strong>Live holiday countdown</strong> - Days remaining until each holiday, with a detailed timer on each holiday page</li>
+            <li><strong>Country-wise holiday calendar</strong> - Public holiday dates for the US, UK, Canada, Australia, France, Germany, Italy, India and more</li>
+            <li><strong>Bank holiday dates</strong> - National and bank holidays with weekend observed dates</li>
+            <li><strong>Upcoming holidays at a glance</strong> - See the next public holiday for each country</li>
+            <li><strong>Observed dates</strong> - When weekend holidays move to weekdays</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card mt-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight mb-4">
+          How to Use This Holiday Timeline
+        </h2>
+        <div class="max-w-3xl space-y-4 text-sm leading-relaxed text-body">
+          <p>
+            Using this holiday calendar is straightforward. First, select your country from the
+            grid above to view all upcoming public holidays. Each country page displays:
+          </p>
+          <ol class="list-decimal list-inside space-y-2 text-sm text-body">
+            <li><strong>Public holidays grouped by month</strong> for the current and next two years</li>
+            <li><strong>Holiday name and date</strong> with observed date when applicable</li>
+            <li><strong>Weekday</strong> to help with planning</li>
+            <li><strong>Days remaining</strong> until each holiday and links to its dedicated page</li>
+          </ol>
+          <p>
+            Click on any holiday to see its own page with a live countdown timer showing days,
+            hours, minutes and seconds, historical context, and a calendar view showing the next
+            five years of occurrences.
+          </p>
+          <p class="text-xs text-mute mt-2">
+            Country pages display relative days (e.g., "In X days") until each holiday.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight mb-4">
+          Major Holidays by Country
+        </h2>
+        <div class="max-w-3xl space-y-4 text-sm leading-relaxed text-body">
+          <p>
+            <strong>New Year's Day (January 1)</strong> marks the beginning of each calendar year and is
+            celebrated worldwide. In 2027, it falls on a Friday, making for a long weekend in many countries.
+          </p>
+          <p>
+            <strong>Christmas Day (December 25)</strong> is the most widely celebrated holiday, honoring the
+            birth of Jesus Christ. In 2027, Christmas Day falls on a Saturday and Boxing Day
+            (December 26) on a Sunday. US federal offices observe Christmas on Friday, December 24,
+            while the UK, Canada and Australia move the substitute days to Monday, December 27 and
+            Tuesday, December 28.
+          </p>
+          <p>
+            <strong>Thanksgiving</strong> is unique to the US and Canada. In the USA, the 2027 Thanksgiving
+            is on November 25th. Canadian Thanksgiving falls earlier on October 11th. These harvest
+            festivals represent gratitude for the year's bounty.
+          </p>
+          <p>
+            For Asian countries, religious and lunar holidays like <strong>Diwali</strong> (India) and
+            <strong>Eid</strong> follow lunar calendars. Our calculator lists dates for these observances
+            only for years that have been published, and marks years without a confirmed date as to be
+            confirmed rather than estimating them.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight mb-4">
+          Business Planning with Our Holiday Calendar
+        </h2>
+        <div class="max-w-3xl space-y-4 text-sm leading-relaxed text-body">
+          <p>
+            Beyond personal planning, our holiday calendar serves businesses and organizations that
+            need to account for non-working days in their schedules. Whether you're planning a
+            project timeline, calculating delivery windows, or managing payroll, knowing exactly
+            which days are weekends versus public holidays ensures accurate business day calculations.
+          </p>
+          <p>
+            Many organizations operate on a "bank holiday" schedule, where observed dates affect
+            payroll and billing cycles. When a public holiday falls on a weekend, the typical pattern
+            is to observe it on the nearest weekday. For example, in 2027, with Christmas Day on
+            Saturday and Boxing Day on Sunday, the UK, Canada and Australia observe the substitute
+            holidays on Monday, December 27 and Tuesday, December 28.
+          </p>
+          <p>
+            For legal contracts and service level agreements, always specify whether calendar days
+            or business days apply, and reference the specific country's holiday calendar. This site
+            compiles public holiday dates from official government schedules so teams can plan
+            around non-working days.
+          </p>
+        </div>
+      </section>
+
+      <section class="card mt-6" id="methodology">
+        <h2 class="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight mb-4">
+          Holiday Calendar Methodology & Accuracy
+        </h2>
+        <div class="max-w-3xl space-y-4 text-sm leading-relaxed text-body">
+          <p>
+            Our holiday calendar is compiled from official government holiday schedules and common
+            recurrence rules. Fixed-date holidays like New Year's Day and Independence Day follow a
+            predictable annual schedule, while floating holidays like Thanksgiving and Easter require
+            calculation based on established calendrical rules.
+          </p>
+          <p>
+            Dates are stored as plain calendar dates, so timezone or daylight saving changes never
+            shift a holiday to the wrong day. Live countdowns then end at midnight at the start of
+            the holiday in your local timezone. We update the calendar as government authorities
+            publish or change dates; fixed-date and rule-based holidays are calculated for upcoming
+            years, while lunar and religious holidays are listed only for years with published dates.
+          </p>
+          <p>
+            For the most accurate information, always cross-reference with your country's official
+            government source. While we strive for accuracy, this site serves as a convenient
+            reference tool, and mission-critical applications should verify dates with official
+            publications from relevant authorities such as the U.S. Office of Personnel Management
+            or the UK Government's holiday calendar.
+          </p>
+        </div>
+      </section>
+
+      <FAQAccordion items={FAQS} />
     </main>
 
     <SiteFooter />

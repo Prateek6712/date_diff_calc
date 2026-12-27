@@ -13,7 +13,7 @@ import {
   todayISO,
 } from "../../../lib/dateMath";
 import { getCountryHolidayOverview, getOccurrencesForCountry } from "../../../lib/holidayEngine";
-import type { CountryCode, HolidayOccurrence } from "../../../lib/holidayTypes";
+import type { HolidayOccurrence } from "../../../lib/holidayTypes";
 
 export function getStaticPaths() {
   return COUNTRY_LIST.map((country) => ({
@@ -26,7 +26,16 @@ const { countryCode } = Astro.props;
 const country = COUNTRY_LIST.find((item) => item.code === countryCode)!;
 const today = todayISO();
 const currentYear = Number(today.slice(0, 4));
-const years = [currentYear, currentYear + 1, currentYear + 2];
+const isUK = country.code === "GB";
+
+const nextOccurrence = getCountryHolidayOverview(country.code, today)
+  .map((item) => item.next)
+  .filter((item): item is NonNullable<typeof item> => Boolean(item))
+  .sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+
+// Lead with the year of the next holiday (e.g. 2027 once 2026 has passed).
+const displayYear = nextOccurrence?.year ?? currentYear;
+const years = [displayYear, displayYear + 1, displayYear + 2];
 
 // Related countries for cross-linking.
 // RELATED_COUNTRIES stores ISO country codes (e.g. "US"), while COUNTRY_BY_SLUG
@@ -48,16 +57,28 @@ const yearGroups = years.map((year) => {
   return { year, months: [...months.entries()] };
 });
 
-const nextOccurrence = getCountryHolidayOverview(country.code, today)
-  .map((item) => item.next)
-  .filter((item): item is NonNullable<typeof item> => Boolean(item))
-  .sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+const currentYearOccurrences = getOccurrencesForCountry(country.code, displayYear);
+const ukBankHolidaySummary = currentYearOccurrences
+  .map(
+    (occurrence) =>
+      `${occurrence.definition.name} (${formatDateShort(occurrence.date)}${
+        occurrence.observedDate
+          ? `, observed ${formatDateShort(occurrence.observedDate)}`
+          : ""
+      })`,
+  )
+  .join("; ");
 
 const FAQS = [
-  {
-    question: `What are the public holidays in ${country.name}?`,
-    answer: `${country.name} has ${getOccurrencesForCountry(country.code, currentYear).length} public holidays in ${currentYear}. The full calendar is listed by month on this page, with observed dates shown wherever a holiday falls on a weekend.`,
-  },
+  isUK
+    ? {
+        question: `What are the UK bank holiday dates in ${displayYear}?`,
+        answer: `The UK bank holiday dates in ${displayYear} are: ${ukBankHolidaySummary}. The full calendar is grouped by month on this page, with substitute observed dates shown where a bank holiday falls on a weekend.`,
+      }
+    : {
+        question: `What are the public holidays in ${country.name}?`,
+        answer: `${country.name} has ${currentYearOccurrences.length} public holidays in ${displayYear}. The full calendar is listed by month on this page, with observed dates shown wherever a holiday falls on a weekend.`,
+      },
   {
     question: `Are weekend holidays moved in ${country.name}?`,
     answer:
@@ -77,24 +98,44 @@ const FAQS = [
 ---
 
 <Layout
-  title={`${country.name} Public Holidays ${currentYear}`}
-  description={`Public holiday calendar for ${country.name}. See every holiday, the weekday, the observed date and a live countdown for ${currentYear} and beyond.`}
-  keywords={[
-    `${country.name} holidays`,
-    `${country.name} public holidays`,
-    `${country.name} holiday calendar`,
-    `next holiday ${country.name}`,
-  ]}
+  title={
+    isUK
+      ? `UK Bank Holiday List ${displayYear} & Public Holidays`
+      : `${country.name} Public Holiday List ${displayYear}`
+  }
+  description={
+    isUK
+      ? `UK bank holiday dates for ${displayYear} and beyond. See every bank holiday by month, the weekday, observed substitute dates and days until each holiday.`
+      : `Public holiday list for ${country.name} in ${displayYear} and beyond. See every holiday by month, the weekday, observed dates and a days-until countdown for each holiday.`
+  }
+  keywords={
+    isUK
+      ? [
+          "UK bank holiday dates",
+          `UK bank holiday list ${displayYear}`,
+          `bank holiday dates ${displayYear}`,
+          "England bank holiday dates",
+          "UK public holidays",
+          "next bank holiday UK",
+        ]
+      : [
+          `${country.name} holidays`,
+          `${country.name} public holiday list ${displayYear}`,
+          `${country.name} public holidays`,
+          `${country.name} holiday calendar`,
+          `next holiday ${country.name}`,
+        ]
+  }
   faqs={FAQS}
   place={{
-    name: `${country.name} Public Holidays`,
+    name: isUK ? "UK Bank Holiday Dates" : `${country.name} Public Holidays`,
     image: country.flagUrl,
     countryCode: country.code,
   }}
   breadcrumbs={[
     { name: "Home", url: "/" },
-    { name: "Holiday Countdowns", url: "/holidays" },
-    { name: country.name, url: `/holidays/${country.slug}` },
+    { name: "Holiday Countdowns", url: "/holidays/" },
+    { name: country.name, url: `/holidays/${country.slug}/` },
   ]}
 >
   <div class="min-h-screen bg-canvas text-ink flex flex-col justify-between transition-colors duration-200">
@@ -104,7 +145,7 @@ const FAQS = [
       <Breadcrumbs
         items={[
           { name: "Home", href: "/" },
-          { name: "Holiday Countdowns", href: "/holidays" },
+          { name: "Holiday Countdowns", href: "/holidays/" },
           { name: country.name },
         ]}
       />
@@ -122,13 +163,25 @@ const FAQS = [
             </span>
           </div>
           <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink font-display mb-2.5">
-            {country.name} Public Holidays
+            {isUK
+              ? `UK Bank Holiday List ${displayYear}`
+              : `${country.name} Public Holiday List ${displayYear}`}
           </h1>
           <p class="text-sm sm:text-base text-body leading-relaxed max-w-xl mx-auto">
-            Every public holiday in {country.name}, grouped by month. Open any
-            holiday for a live countdown and the next five years of dates.
-            {country.observedRule !== "none" &&
-              " Observed dates are shown where a holiday falls on a weekend."}
+            {isUK ? (
+              <>
+                Every UK bank holiday date for {displayYear}, grouped by month. Open any
+                bank holiday for a live countdown and the next five years of dates.
+                Substitute observed dates are shown where a bank holiday falls on a weekend.
+              </>
+            ) : (
+              <>
+                Every public holiday in {country.name} for {displayYear}, grouped by month. Open any
+                holiday for a live countdown and the next five years of dates.
+                {country.observedRule !== "none" &&
+                  " Observed dates are shown where a holiday falls on a weekend."}
+              </>
+            )}
           </p>
         </div>
       </section>
@@ -154,7 +207,7 @@ const FAQS = [
             <p class="text-2xl font-bold text-link font-display" data-relative-date={nextOccurrence.date}>
               {relativeDayLabel(nextOccurrence.date, today)}
             </p>
-            <span class="text-[11px] text-mute">Live countdown →</span>
+            <span class="text-[11px] text-mute">Open countdown →</span>
           </div>
         </a>
       )}

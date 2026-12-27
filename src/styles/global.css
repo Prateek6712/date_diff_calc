@@ -366,6 +366,16 @@ html.dark .theme-icon-moon {
     min-height: 36px;
   }
 
+  /* Narrow phones (320-384px): five labels no longer fit at 14px, so the
+     text collides. Match the 11px already used for tablets and let the pills
+     shrink below 60px so the row never spills out of the nav. */
+  @media (max-width: 384px) {
+    .tab-pill {
+      font-size: 11px;
+      min-width: 50px;
+    }
+  }
+
   .btn-ghost-sm {
     padding: 7px 12px;
     font-size: 13px;

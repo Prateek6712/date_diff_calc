@@ -27,7 +27,7 @@ export interface Holiday {
 }
 
 const START_YEAR = 2025;
-const END_YEAR = 2035;
+const END_YEAR = 2027;
 
 export const HOLIDAYS_BY_COUNTRY: Record<string, Holiday[]> = Object.fromEntries(
   COUNTRY_LIST.map((country) => [
